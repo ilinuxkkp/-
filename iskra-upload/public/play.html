@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Пульт игрока — ИСКРА 🎄</title>
+  <link rel="stylesheet" href="/css/style.css?v=6" /><link rel="stylesheet" href="/css/studio.css?v=6" />
+</head>
+<body>
+  <div class="garland" aria-hidden="true"><span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span></div>
+  <div class="phone-shell">
+    <div style="display:flex; justify-content:space-between; align-items:center;"><a href="/" class="logo"><span class="logo-mark">🎄</span><span>ИСКРА</span></a><span id="playerScoreBadge" style="display:none; font-weight:800; color:var(--cyan);">0 баллов</span></div>
+    <div id="joinScreen" class="card" style="margin:auto 0;">
+      <h1 style="margin:0 0 10px; font-size:1.6rem;">Вход в игру</h1>
+      <form id="joinForm">
+        <div class="form-group"><label for="joinCode">Код с экрана ТВ</label><input id="joinCode" class="input" maxlength="6" placeholder="ABCD" style="text-transform:uppercase; font-weight:800; letter-spacing:0.12em;" required /></div>
+        <div class="form-group"><label for="joinName">Ваше имя</label><input id="joinName" class="input" maxlength="18" placeholder="Например: Аня" required /></div>
+        <div class="form-group"><label>Значок</label><div class="avatar-picker" id="avatarPicker"><button type="button" class="avatar-opt selected">🎄</button><button type="button" class="avatar-opt">🥂</button><button type="button" class="avatar-opt">🎅</button><button type="button" class="avatar-opt">🦊</button><button type="button" class="avatar-opt">🔥</button><button type="button" class="avatar-opt">🍾</button></div></div>
+        <div id="joinError" class="error-text" style="margin-bottom:12px;"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Войти за стол</button>
+      </form>
+    </div>
+    <div id="padScreen" style="display:none; text-align:center; margin:auto 0;">
+      <div id="padQuestion" style="font-weight:700; font-size:1.05rem; margin-bottom:12px; color:var(--muted);"></div>
+      <div id="buzzerArea"><button id="bigBuzzer" class="big-buzzer-btn">ЖАТЬ!</button><div id="buzzerHint" style="color:var(--muted); font-size:0.95rem;">Ждите начала раунда</div></div>
+      <div id="readyArea" class="card" style="display:none; text-align:center;">
+        <h3 id="readyAnswerTitle" style="margin:0 0 12px; color:var(--cyan);"></h3>
+        <button id="readyNextBtn" class="btn btn-primary" style="width:100%; padding:18px; font-size:1.15rem; background:linear-gradient(135deg, #16a34a, #22c55e);">👍 ГОТОВ К СЛЕДУЮЩЕМУ!</button>
+        <div id="readyProgressText" style="margin-top:12px; color:var(--muted); font-size:0.9rem;"></div>
+      </div>
+      <div id="answerArea" class="card" style="display:none; text-align:left;">
+        <h3 style="margin:0 0 10px; color:var(--gold);">Ваш ход!</h3>
+        <button type="button" id="voiceBtn" class="btn btn-cyan" style="width:100%; margin-bottom:12px; font-size:1.05rem;">🎙️ Нажать и сказать голосом</button>
+        <div id="voiceStatus" style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;"></div>
+        <form id="answerForm"><div class="form-group"><input id="answerInput" class="input" placeholder="Или введите ответ текстом (можно 🎤 на клавиатуре)" autocomplete="off" /></div><button type="submit" class="btn btn-primary" style="width:100%;">Отправить ответ</button></form>
+      </div>
+    </div>
+    <div style="text-align:center; color:var(--muted); font-size:0.82rem;">С Наступающим! Держите экран включённым</div>
+  </div>
+  <script src="/socket.io/socket.io.js"></script><script src="/js/play.js?v=6"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "iskra-party-quiz",
+  "version": "1.0.0",
+  "description": "Оригинальная ТВ-викторина для вечеринок с сервером реального времени",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.1",
+    "socket.io": "^4.8.1"
+  }
+}
