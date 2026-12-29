@@ -44,7 +44,7 @@
             <label class="checkbox-row"><input id="sFreeRooms" type="checkbox" /><span>Разрешить бесплатные комнаты на <code>/tv</code></span></label>
             <label class="checkbox-row"><input id="sReceipt" type="checkbox" /><span>Передавать чек (54-ФЗ) в ЮKassa</span></label>
             <div class="form-group"><label for="sShopId">ЮKassa Shop ID <span id="envBadge" style="color:var(--green); font-size:0.8rem;"></span></label><input id="sShopId" class="input" /></div>
-            <div class="form-group"><label for="sSecret">ЮKassa Секретный ключ</label><input id="sSecret" type="password" class="input" placeholder="Оставьте пустым, если сохранён" /></div>
+            <div class="form-group"><label for="sSecret">ЮKassa Секретный ключ</label><input id="sSecret" type="password" class="input" placeholder="Оставьте пустым, если сохранён" /></div><hr style="border:0;border-top:1px solid var(--card-border);margin:14px 0;"><div class="form-group"><label for="sTtsProvider">🎙️ Голос Арчи <span id="ttsBadge" style="color:var(--green);font-size:0.8rem;"></span></label><select id="sTtsProvider" class="input"><option value="browser">Встроенный голос браузера (бесплатно)</option><option value="elevenlabs">ElevenLabs (живой диктор)</option><option value="yandex">Yandex SpeechKit (русские голоса)</option><option value="openai">OpenAI TTS (Onyx)</option></select></div><div class="form-group"><label for="sTtsVoice">ID голоса (напр. pNInz6obpgDQGcFmaJgB или filipp / ermil)</label><input id="sTtsVoice" class="input" placeholder="Оставьте пустым для голоса по умолчанию" /></div><div class="form-group"><label for="sTtsKey">API-ключ озвучки</label><input id="sTtsKey" type="password" class="input" placeholder="Оставьте пустым, если уже сохранён" /></div>
             <button type="submit" class="btn btn-primary" style="width:100%;">Сохранить настройки</button>
             <div id="settingsMsg" style="margin-top:8px; font-size:0.88rem; color:var(--green);"></div>
           </form>
@@ -122,7 +122,7 @@
         document.getElementById('sPrice').value = data.settings.price;
         document.getElementById('sFreeRooms').checked = data.settings.allowFreeRooms;
         document.getElementById('sReceipt').checked = data.settings.sendReceipt;
-        document.getElementById('sShopId').value = data.settings.yookassaShopId || '';
+        document.getElementById('sShopId').value = data.settings.yookassaShopId || ''; document.getElementById('sTtsProvider').value = data.settings.ttsProvider || 'browser'; document.getElementById('sTtsVoice').value = data.settings.ttsVoice || ''; document.getElementById('ttsBadge').textContent = data.settings.ttsHasKey ? '● Ключ сохранён' : '';
         document.getElementById('envBadge').textContent = data.settings.hasKeys ? '● Ключи подключены' : '';
         document.getElementById('customQCount').textContent = data.customQuestionsCount;
 
@@ -185,10 +185,10 @@
           body: JSON.stringify({
             paymentMode: document.getElementById('sMode').value, price: Number(document.getElementById('sPrice').value),
             allowFreeRooms: document.getElementById('sFreeRooms').checked, sendReceipt: document.getElementById('sReceipt').checked,
-            yookassaShopId: document.getElementById('sShopId').value, yookassaSecretKey: document.getElementById('sSecret').value
+            yookassaShopId: document.getElementById('sShopId').value, yookassaSecretKey: document.getElementById('sSecret').value, ttsProvider: document.getElementById('sTtsProvider').value, ttsVoice: document.getElementById('sTtsVoice').value, ttsApiKey: document.getElementById('sTtsKey').value
           })
         });
-        document.getElementById('sSecret').value = '';
+        document.getElementById('sSecret').value = ''; document.getElementById('sTtsKey').value = '';
         document.getElementById('settingsMsg').textContent = 'Настройки сохранены!'; loadData();
       };
       document.getElementById('quickRoomForm').onsubmit = async (e) => {
