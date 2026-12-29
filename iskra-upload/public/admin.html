@@ -175,10 +175,12 @@
               ${o.roomCode ? `• Код: <strong style="color:var(--cyan);">${o.roomCode}</strong>` : ''}
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              ${o.status !== 'paid' ? `<button class="btn btn-primary btn-sm" data-act="${o.id}">Включить игру</button>` : `<a href="/order/${o.id}" target="_blank" class="btn btn-secondary btn-sm">Ссылка</a><button class="btn btn-secondary btn-sm" data-rev="${o.id}">Выключить</button>`}
+              ${o.status !== 'paid' ? `<button class="btn btn-primary btn-sm" data-act="${o.id}">Включить игру</button>` : `<a href="/order/${o.id}" target="_blank" class="btn btn-secondary btn-sm">Ссылка</a><button class="btn btn-secondary btn-sm" data-mail="${o.id}">${o.emailSent ? "✅ Письмо" : "✉️ Письмо"}</button><button class="btn btn-secondary btn-sm" data-rev="${o.id}">Выключить</button>`}
             </div>`;
           const act = div.querySelector('[data-act]');
           if (act) act.onclick = async () => { await api(`/api/admin/orders/${o.id}/activate`, { method: 'POST' }); loadData(); };
+          const ml = div.querySelector('[data-mail]');
+          if (ml) ml.onclick = async () => { try { await api(`/api/admin/orders/${o.id}/resend-email`, { method: 'POST' }); alert('Письмо отправлено!'); loadData(); } catch (e) { alert(e.message); } };
           const rev = div.querySelector('[data-rev]');
           if (rev) rev.onclick = async () => { await api(`/api/admin/orders/${o.id}/revoke`, { method: 'POST' }); loadData(); };
           ordEl.appendChild(div);
