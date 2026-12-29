@@ -6,6 +6,8 @@ const http = require('http');
 const { Server } = require('socket.io');
 const { CATEGORIES, QUESTIONS, ARCHIE_QUIPS } = require('./data/questions');
 const { sendOrderEmail } = require('./data/mailer');
+const { synthesizeSpeech } = require('./data/tts');
+function getTtsCfg() { return { provider: (process.env.TTS_PROVIDER || store.settings.ttsProvider || 'browser').trim(), apiKey: (process.env.TTS_API_KEY || store.settings.ttsApiKey || '').trim(), voice: (process.env.TTS_VOICE || store.settings.ttsVoice || '').trim(), folderId: (process.env.TTS_FOLDER_ID || store.settings.ttsFolderId || '').trim() }; }
 
 const app = express();
 app.set('trust proxy', 1);
@@ -318,7 +320,7 @@ app.get('/api/meta', (req, res) => {
     questions: getAllQuestions(),
     paymentMode: store.settings.paymentMode,
     price: store.settings.price,
-    allowFreeRooms: store.settings.allowFreeRooms
+    allowFreeRooms: store.settings.allowFreeRooms, ttsActive: !!(getTtsCfg().provider !== 'browser' && getTtsCfg().apiKey)
   });
 });
 
@@ -457,12 +459,12 @@ app.get('/api/admin/overview', requireAdmin, (req, res) => {
   res.json({
     settings: {
       paymentMode: store.settings.paymentMode,
-      allowFreeRooms: store.settings.allowFreeRooms,
+      allowFreeRooms: store.settings.allowFreeRooms, ttsActive: !!(getTtsCfg().provider !== 'browser' && getTtsCfg().apiKey),
       price: store.settings.price,
       sendReceipt: !!store.settings.sendReceipt,
       hasYookassaEnv: !!(process.env.YOOKASSA_SHOP_ID && process.env.YOOKASSA_SECRET_KEY),
       yookassaShopId: shopId ? `${shopId.slice(0, 4)}***` : '',
-      hasKeys: !!(shopId && secretKey)
+      hasKeys: !!(shopId && secretKey), ttsProvider: getTtsCfg().provider, ttsVoice: getTtsCfg().voice, ttsHasKey: !!getTtsCfg().apiKey
     },
     orders: ordersList,
     rooms: activeRooms,
@@ -471,7 +473,11 @@ app.get('/api/admin/overview', requireAdmin, (req, res) => {
 });
 
 app.post('/api/admin/settings', requireAdmin, (req, res) => {
-  const { paymentMode, allowFreeRooms, price, sendReceipt, yookassaShopId, yookassaSecretKey } = req.body || {};
+  const { paymentMode, allowFreeRooms, price, sendReceipt, yookassaShopId, yookassaSecretKey, ttsProvider, ttsVoice, ttsApiKey, ttsFolderId } = req.body || {};
+  if (['browser', 'elevenlabs', 'yandex', 'openai'].includes(ttsProvider)) store.settings.ttsProvider = ttsProvider;
+  if (typeof ttsVoice === 'string') store.settings.ttsVoice = ttsVoice.trim();
+  if (typeof ttsApiKey === 'string' && ttsApiKey.trim()) store.settings.ttsApiKey = ttsApiKey.trim();
+  if (typeof ttsFolderId === 'string') store.settings.ttsFolderId = ttsFolderId.trim();
   if (['demo', 'manual', 'yookassa'].includes(paymentMode)) store.settings.paymentMode = paymentMode;
   if (typeof allowFreeRooms === 'boolean') store.settings.allowFreeRooms = allowFreeRooms;
   if (typeof sendReceipt === 'boolean') store.settings.sendReceipt = sendReceipt;
@@ -556,6 +562,16 @@ app.post('/api/admin/questions', requireAdmin, (req, res) => {
   });
   fs.writeFileSync(CUSTOM_Q_FILE, JSON.stringify(customQuestions, null, 2), 'utf8');
   res.json({ ok: true, totalCustom: customQuestions.length });
+});
+
+app.get('/api/tts', async (req, res) => {
+  const cfg = getTtsCfg();
+  if (cfg.provider === 'browser' || !cfg.apiKey) return res.sendStatus(404);
+  try {
+    const buf = await synthesizeSpeech({ ...cfg, text: req.query.text || '' });
+    if (!buf) return res.sendStatus(404);
+    res.set('Content-Type', 'audio/mpeg'); res.set('Cache-Control', 'public, max-age=86400'); res.send(buf);
+  } catch (e) { console.log('[TTS]', e.message); res.status(502).json({ error: e.message }); }
 });
 
 // === СТРАНИЦЫ ===
