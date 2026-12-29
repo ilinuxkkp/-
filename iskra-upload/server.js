@@ -5,6 +5,7 @@ const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 const { CATEGORIES, QUESTIONS, ARCHIE_QUIPS } = require('./data/questions');
+const { sendOrderEmail } = require('./data/mailer');
 
 const app = express();
 app.set('trust proxy', 1);
@@ -147,18 +148,21 @@ for (const ord of Object.values(store.orders)) {
   }
 }
 
+function triggerOrderEmail(order) {
+  if (!order || order.emailSent || !order.email || order.email.endsWith('.local')) return Promise.resolve({ ok: false });
+  const siteUrl = process.env.PUBLIC_URL || store.settings.publicUrl || 'https://iskra-show-2026.onrender.com';
+  return sendOrderEmail(order, siteUrl).then((res) => {
+    if (res.ok) { order.emailSent = true; order.emailError = null; } else { order.emailError = res.error; }
+    saveStore(); return res;
+  }).catch((e) => ({ ok: false, error: e.message }));
+}
 function activateOrder(order) {
-  if (!order.roomCode) {
-    const code = generateRoomCode();
-    createRoom(code, { orderId: order.id });
-    order.roomCode = code;
-  } else if (!rooms.has(order.roomCode)) {
-    createRoom(order.roomCode, { orderId: order.id });
-  }
-  order.status = 'paid';
-  order.paidAt = order.paidAt || Date.now();
-  saveStore();
-  return order;
+  const wasPaid = order.status === 'paid';
+  if (!order.roomCode) { const code = generateRoomCode(); createRoom(code, { orderId: order.id }); order.roomCode = code; }
+  else if (!rooms.has(order.roomCode)) { createRoom(order.roomCode, { orderId: order.id }); }
+  order.status = 'paid'; order.paidAt = order.paidAt || Date.now();
+  if (!wasPaid) triggerOrderEmail(order);
+  saveStore(); return order;
 }
 
 function clearRoomTimers(room) {
@@ -477,6 +481,15 @@ app.post('/api/admin/settings', requireAdmin, (req, res) => {
     store.settings.yookassaSecretKey = yookassaSecretKey.trim();
   }
   saveStore();
+  res.json({ ok: true });
+});
+
+app.post('/api/admin/orders/:id/resend-email', requireAdmin, async (req, res) => {
+  const order = store.orders[req.params.id];
+  if (!order || order.status !== 'paid') return res.status(400).json({ error: 'Сначала включите заказ' });
+  order.emailSent = false;
+  const r = await triggerOrderEmail(order);
+  if (!r.ok) return res.status(400).json({ error: r.error || 'Не удалось отправить письмо' });
   res.json({ ok: true });
 });
 
