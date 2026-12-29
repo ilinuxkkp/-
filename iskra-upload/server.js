@@ -151,10 +151,12 @@ for (const ord of Object.values(store.orders)) {
 function triggerOrderEmail(order) {
   if (!order || order.emailSent || !order.email || order.email.endsWith('.local')) return Promise.resolve({ ok: false });
   const siteUrl = process.env.PUBLIC_URL || store.settings.publicUrl || 'https://iskra-show-2026.onrender.com';
-  return sendOrderEmail(order, siteUrl).then((res) => {
+  const p = sendOrderEmail(order, siteUrl).then((res) => {
     if (res.ok) { order.emailSent = true; order.emailError = null; } else { order.emailError = res.error; }
     saveStore(); return res;
   }).catch((e) => ({ ok: false, error: e.message }));
+  Object.defineProperty(order, '_mailTask', { value: p, enumerable: false, configurable: true });
+  return p;
 }
 function activateOrder(order) {
   const wasPaid = order.status === 'paid';
@@ -493,10 +495,11 @@ app.post('/api/admin/orders/:id/resend-email', requireAdmin, async (req, res) =>
   res.json({ ok: true });
 });
 
-app.post('/api/admin/orders/:id/activate', requireAdmin, (req, res) => {
+app.post('/api/admin/orders/:id/activate', requireAdmin, async (req, res) => {
   const order = store.orders[req.params.id];
   if (!order) return res.status(404).json({ error: 'Заказ не найден' });
   activateOrder(order);
+  if (order._mailTask) await order._mailTask;
   res.json(order);
 });
 
@@ -514,16 +517,17 @@ app.post('/api/admin/orders/:id/revoke', requireAdmin, (req, res) => {
   res.json(order);
 });
 
-app.post('/api/admin/quick-room', requireAdmin, (req, res) => {
+app.post('/api/admin/quick-room', requireAdmin, async (req, res) => {
   const email = String(req.body?.email || 'gift@iskra.local').trim();
   const orderId = 'ADM-' + crypto.randomBytes(3).toString('hex').toUpperCase();
   const order = {
     id: orderId, email, plan: 'Выдано администратором',
-    price: 0, status: 'paid', paymentMode: 'admin',
+    price: 0, status: 'pending', paymentMode: 'admin',
     roomCode: null, createdAt: Date.now()
   };
   store.orders[orderId] = order;
   activateOrder(order);
+  if (order._mailTask) await order._mailTask;
   res.json(order);
 });
 
