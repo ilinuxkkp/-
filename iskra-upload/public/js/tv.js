@@ -5,7 +5,6 @@
   const snowflakes = [], confetti = [];
 
   function resizeCanvas() { if (canvas) { canvas.width = window.innerWidth; canvas.height = window.innerHeight; } }
-
   function spawnConfetti(count = 75) {
     if (!canvas || reducedMotion) return;
     const colors = ['#ef4444', '#fbbf24', '#38bdf8', '#22c55e', '#f472b6'];
@@ -17,7 +16,6 @@
       });
     }
   }
-
   function spawnFloatingEmoji(emoji, count = 4) {
     if (reducedMotion) return;
     for (let i = 0; i < count; i++) {
@@ -54,7 +52,6 @@
   const parts = window.location.pathname.split('/').filter(Boolean);
   const isGameRoute = parts[0] === 'game' && parts[1];
   const gateEl = document.getElementById('tvGate'), gameEl = document.getElementById('tvGame');
-
   if (!isGameRoute) {
     gateEl.style.display = 'block';
     document.getElementById('tvCodeForm').onsubmit = (e) => {
@@ -65,6 +62,7 @@
     document.getElementById('createQuickRoomBtn').onclick = async () => {
       const res = await fetch('/api/rooms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
       const data = await res.json();
+      if (!res.ok) { alert(data.error || 'Доступ ограничен'); return; }
       window.location.href = `/game/${data.code}`;
     };
     return;
@@ -84,15 +82,19 @@
   const readyCounterBadge = document.getElementById('readyCounterBadge'), inGameWidget = document.getElementById('inGameWidget');
 
   let soundEnabled = true, lastQuipId = 0, lastPhase = '', currentDeadline = null, currentDurationMs = 0;
-  let preferredVoice = null, speakTimer = null, ttsActive = false;
+  let preferredVoice = null, speakTimer = null, ttsActive = null;
+  const rateSteps = [1.2, 1.4, 1.55, 1.7, 1.0];
+  let rateIdx = 1;
+
   const archieAudio = new Audio();
   archieAudio.onplay = () => setSpeakingUi(true);
   archieAudio.onended = () => setSpeakingUi(false);
   archieAudio.onerror = () => setSpeakingUi(false);
-  fetch('/api/meta').then((r) => r.json()).then((m) => { ttsActive = !!m.ttsActive; if (ttsActive && voiceSelect) voiceSelect.style.display = 'none'; }).catch(() => {});
-  const rateSteps = [1.2, 1.4, 1.55, 1.7, 1.0];
-  let rateIdx = 1;
 
+  const metaReady = fetch('/api/meta').then((r) => r.json()).then((m) => {
+    ttsActive = !!m.ttsActive;
+    if (ttsActive && voiceSelect) voiceSelect.style.display = 'none';
+  }).catch(() => { ttsActive = false; });
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   let audioCtx = null;
   function playBeep(freq, duration = 0.14, type = 'sine') {
@@ -114,10 +116,8 @@
     if (n.includes('natural') || n.includes('online')) s += 120;
     if (n.includes('google')) s += 90;
     if (n.includes('dmitry') || n.includes('дмитрий')) s += 60;
-    if (n.includes('yuri') || n.includes('pavel') || n.includes('maxim')) s += 35;
     return s;
   }
-
   function loadVoices() {
     if (!('speechSynthesis' in window)) return;
     const ruVoices = (window.speechSynthesis.getVoices() || []).filter((v) => v.lang.toLowerCase().startsWith('ru')).sort((a, b) => scoreVoice(b) - scoreVoice(a));
@@ -133,11 +133,7 @@
     voiceSelect.value = preferredVoice.name;
   }
   if ('speechSynthesis' in window) { loadVoices(); window.speechSynthesis.onvoiceschanged = loadVoices; }
-
-  voiceSelect.onchange = () => {
-    preferredVoice = (window.speechSynthesis.getVoices() || []).find((v) => v.name === voiceSelect.value) || preferredVoice;
-    speakArchie('Отлично, работаем с этим голосом!', 'hype');
-  };
+  voiceSelect.onchange = () => { preferredVoice = (window.speechSynthesis.getVoices() || []).find((v) => v.name === voiceSelect.value) || preferredVoice; speakArchie('Отлично, погнали!'); };
   rateToggleBtn.onclick = () => { rateIdx = (rateIdx + 1) % rateSteps.length; rateToggleBtn.textContent = `⚡ Темп: ${rateSteps[rateIdx]}x`; };
 
   function setSpeakingUi(on) {
@@ -154,23 +150,37 @@
     try { archieAudio.pause(); } catch (_) {}
     if ('speechSynthesis' in window && window.speechSynthesis.speaking) try { window.speechSynthesis.cancel(); } catch (_) {}
   }
-
-  function speakArchie(text, mood = 'hype') {
-    if (!soundEnabled || !('speechSynthesis' in window) || !text) return;
+  function speakBrowser(text) {
+    if (!('speechSynthesis' in window) || !text) return;
     if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; }
-    const cfg = { hype: { p: 1.12, r: 1.04 }, impatient: { p: 1.16, r: 1.12 }, happy: { p: 1.22, r: 1.06 }, angry: { p: 0.84, r: 1.1 }, sarcastic: { p: 0.94, r: 1.0 } }[mood] || { p: 1.1, r: 1.04 };
     const run = () => {
       try {
         const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'ru-RU'; u.rate = Math.min(2.0, +(rateSteps[rateIdx] * cfg.r).toFixed(2)); u.pitch = cfg.p;
+        u.lang = 'ru-RU'; u.rate = rateSteps[rateIdx]; u.pitch = 1.0;
         if (preferredVoice) u.voice = preferredVoice;
         u.onstart = () => setSpeakingUi(true); u.onend = () => setSpeakingUi(false); u.onerror = () => setSpeakingUi(false);
         window.__iskraUtter = u; window.speechSynthesis.speak(u);
       } catch (_) {}
     };
-    try {
-      if (window.speechSynthesis.speaking) { window.speechSynthesis.cancel(); speakTimer = setTimeout(run, 20); } else run();
-    } catch (_) {}
+    try { if (window.speechSynthesis.speaking) { window.speechSynthesis.cancel(); speakTimer = setTimeout(run, 20); } else run(); } catch (_) {}
+  }
+
+  let speakReqId = 0;
+  async function speakArchie(text) {
+    if (!soundEnabled || !text) return;
+    const reqId = ++speakReqId;
+    if (ttsActive === null) await metaReady;
+    if (reqId !== speakReqId) return;
+    if (ttsActive) {
+      try {
+        archieAudio.pause();
+        archieAudio.src = `/api/tts?text=${encodeURIComponent(text)}`;
+        archieAudio.playbackRate = rateSteps[rateIdx] >= 1.4 ? 1.14 : 1.0;
+        await archieAudio.play();
+        return;
+      } catch (_) {}
+    }
+    speakBrowser(text);
   }
 
   document.getElementById('soundToggleBtn').onclick = (e) => { soundEnabled = !soundEnabled; e.target.textContent = soundEnabled ? '🔊 Звук: ВКЛ' : '🔇 Звук: ВЫКЛ'; if (!soundEnabled) stopSpeech(); };
@@ -186,7 +196,6 @@
   settingCat.onchange = sendSettings; settingTone.onchange = sendSettings; settingRounds.onchange = sendSettings;
   document.getElementById('startGameBtn').onclick = () => {
     try { archieAudio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA'; archieAudio.play().catch(() => {}); } catch (_) {}
-    if ('speechSynthesis' in window && soundEnabled) try { const u = new SpeechSynthesisUtterance('Погнали!'); u.lang = 'ru-RU'; u.rate = rateSteps[rateIdx]; if (preferredVoice) u.voice = preferredVoice; window.speechSynthesis.speak(u); } catch (_) {}
     socket.emit('host:start', { code: roomCode });
   };
   document.getElementById('restartBtn').onclick = () => socket.emit('host:restart', { code: roomCode });
@@ -230,7 +239,7 @@
     else if (state.phase === 'REVEAL') setArchiePose(state.lastAnswerInfo?.correct ? 'state-correct' : 'state-wrong');
     else if (state.phase === 'FINALE') setArchiePose('state-finale');
 
-    if (state.quipId && state.quipId !== lastQuipId) { lastQuipId = state.quipId; speakArchie(state.quip, state.quipMood || 'hype'); }
+    if (state.quipId && state.quipId !== lastQuipId) { lastQuipId = state.quipId; speakArchie(state.quip); }
 
     settingCat.value = state.category; settingTone.value = state.tone; settingRounds.value = String(state.roundsCount);
     lobbySettings.style.display = state.phase === 'LOBBY' ? 'block' : 'none';
