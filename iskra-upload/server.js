@@ -68,6 +68,10 @@ function getYookassaCreds() {
 }
 
 const rooms = new Map();
+const AUDIO_DIR = path.join(__dirname, 'public', 'audio');
+const availableAudio = new Set();
+try { if (fs.existsSync(AUDIO_DIR)) for (const f of fs.readdirSync(AUDIO_DIR)) if (f.endsWith('.mp3')) availableAudio.add(f); } catch (_) {}
+const quipKeyByText = new Map();
 
 function generateRoomCode() {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -115,12 +119,15 @@ function isAnswerCorrect(userAnswer, question) {
 function pickQuip(tone, type, name = '', avoidText = '') {
   const pool = (ARCHIE_QUIPS[tone] || ARCHIE_QUIPS.friendly)[type] || [];
   if (!pool.length) return '';
-  let candidates = pool.map((t) => t.replace(/\{name\}/g, name));
-  if (candidates.length > 1 && avoidText) {
-    const filtered = candidates.filter((c) => c !== avoidText);
-    if (filtered.length) candidates = filtered;
+  let items = pool.map((t, idx) => ({ text: t.replace(/\{name\}/g, name), key: t.includes('{name}') ? null : `quip_${tone}_${type}_${idx}` }));
+  if (items.length > 1 && avoidText) {
+    const filtered = items.filter((c) => c.text !== avoidText);
+    if (filtered.length) items = filtered;
   }
-  return candidates[Math.floor(Math.random() * candidates.length)];
+  const picked = items[Math.floor(Math.random() * items.length)];
+  if (picked.key) quipKeyByText.set(picked.text, picked.key);
+  if (quipKeyByText.size > 400) quipKeyByText.delete(quipKeyByText.keys().next().value);
+  return picked.text;
 }
 
 function addFeed(room, text) {
@@ -177,7 +184,12 @@ function clearRoomTimers(room) {
   room.quipTimers = []; room.deadline = null; room.durationMs = 0;
 }
 
-function setQuip(room, text, mood = 'hype') {
+function setQuip(room, text, mood = 'hype', explicitKey = null) {
+  let foundKey = explicitKey || quipKeyByText.get(text) || null;
+  if (!foundKey && typeof text === 'string') {
+    for (const [kText, kKey] of quipKeyByText.entries()) if (text.startsWith(kText)) { foundKey = kKey; break; }
+  }
+  room.quipAudioKey = foundKey;
   if (!text) return;
   room.quip = text; room.quipMood = mood; room.quipId += 1;
 }
@@ -196,7 +208,7 @@ function serializeRoom(room) {
       fact: room.phase === 'REVEAL' || room.phase === 'FINALE' ? room.currentQuestion.fact : null
     } : null,
     answeringPlayerId: room.answeringPlayerId, lastAnswerInfo: room.lastAnswerInfo,
-    quip: room.quip, quipMood: room.quipMood, quipId: room.quipId,
+    quip: room.quip, quipMood: room.quipMood, quipId: room.quipId, quipAudioUrl: (room.quipAudioKey && availableAudio.has(room.quipAudioKey + '.mp3')) ? ('/audio/' + room.quipAudioKey + '.mp3') : null,
     partyHeat: room.partyHeat, feed: room.feed, deadline: room.deadline, durationMs: room.durationMs
   };
 }
@@ -246,7 +258,7 @@ function startNextQuestion(room) {
   room.currentRound += 1; room.phase = 'QUESTION'; room.answeringPlayerId = null; room.lastAnswerInfo = null;
   for (const p of room.players.values()) { p.lockedOut = false; p.ready = false; }
   room.partyHeat = Math.min(100, room.partyHeat + 8);
-  setQuip(room, room.currentQuestion.question, 'hype');
+  setQuip(room, room.currentQuestion.question, 'hype', 'q_' + room.currentQuestion.id);
   room.durationMs = QUESTION_MS; room.deadline = Date.now() + QUESTION_MS;
   startContinuousTalking(room, 'QUESTION', QUESTION_MS);
   room.timer = setTimeout(() => {
