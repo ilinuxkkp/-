@@ -35,7 +35,7 @@
 
   async function initTopics() {
     const tabsEl = document.getElementById('topicTabs'), cardsEl = document.getElementById('topicCards');
-    const res = await fetch('/api/meta'); const data = await res.json(); const pt = document.querySelector('.price-tag'); if (pt && data.price) pt.innerHTML = data.price + ' ₽ <span style="font-size:1rem;font-weight:500;color:var(--muted);">/ вечер</span>';
+    const res = await fetch('/api/meta'); const data = await res.json(); const pt = document.querySelector('.price-tag'); if (pt && data.price) pt.innerHTML = data.price + ' ₽ <span style="font-size:1rem;font-weight:500;color:var(--muted);">/ вечер</span>'; const sb = document.getElementById('orderSubmitBtn'); if (sb) { if (data.paymentMode === 'yookassa') sb.textContent = 'Перейти к оплате (' + data.price + ' ₽)'; else if (data.paymentMode === 'manual') sb.textContent = 'Отправить заявку на доступ'; else sb.textContent = 'Открыть демо-игру'; }
     let currentCat = data.categories[0].id;
     function render() {
       tabsEl.innerHTML = '';
@@ -108,9 +108,9 @@
   function initFaq() {
     const items = [
       { q: 'Нужно ли гостям скачивать приложение?', a: 'Нет. Игроки открывают сайт на телефоне, вводят код с экрана телевизора и сразу получают кнопку.' },
-      { q: 'Можно ли отключить маты, если за столом дети?', a: 'Да! Перед стартом шоу справа на экране ТВ просто переключите характер Арчи на «Дружелюбный».' },
+      { q: 'Можно ли настроить юмор ведущего под разную компанию?', a: 'Да! Перед стартом шоу справа на экране ТВ просто переключите характер Арчи на «Дружелюбный».' },
       { q: 'Как работает ответ голосом?', a: 'В мобильных браузерах по HTTPS-ссылке доступна кнопка микрофона, но можно и просто быстро напечатать ответ.' },
-      { q: 'Списываются ли реальные деньги?', a: 'Нет, это демо-сценарий для домашней вечеринки: кнопка оплаты сразу выдаёт готовую комнату.' }
+      { q: 'Как происходит оплата доступа?', a: 'После ввода почты вы переходите к безопасной оплате, и сразу после подтверждения сайт открывает код вашей игровой комнаты.' }
     ];
     const list = document.getElementById('faqList');
     items.forEach((item) => {
