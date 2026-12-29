@@ -84,7 +84,12 @@
   const readyCounterBadge = document.getElementById('readyCounterBadge'), inGameWidget = document.getElementById('inGameWidget');
 
   let soundEnabled = true, lastQuipId = 0, lastPhase = '', currentDeadline = null, currentDurationMs = 0;
-  let preferredVoice = null, speakTimer = null;
+  let preferredVoice = null, speakTimer = null, ttsActive = false;
+  const archieAudio = new Audio();
+  archieAudio.onplay = () => setSpeakingUi(true);
+  archieAudio.onended = () => setSpeakingUi(false);
+  archieAudio.onerror = () => setSpeakingUi(false);
+  fetch('/api/meta').then((r) => r.json()).then((m) => { ttsActive = !!m.ttsActive; if (ttsActive && voiceSelect) voiceSelect.style.display = 'none'; }).catch(() => {});
   const rateSteps = [1.2, 1.4, 1.55, 1.7, 1.0];
   let rateIdx = 1;
 
@@ -146,6 +151,7 @@
   function stopSpeech() {
     if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; }
     setSpeakingUi(false);
+    try { archieAudio.pause(); } catch (_) {}
     if ('speechSynthesis' in window && window.speechSynthesis.speaking) try { window.speechSynthesis.cancel(); } catch (_) {}
   }
 
@@ -179,6 +185,7 @@
   function sendSettings() { socket.emit('host:settings', { code: roomCode, category: settingCat.value, tone: settingTone.value, roundsCount: settingRounds.value }); }
   settingCat.onchange = sendSettings; settingTone.onchange = sendSettings; settingRounds.onchange = sendSettings;
   document.getElementById('startGameBtn').onclick = () => {
+    try { archieAudio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA'; archieAudio.play().catch(() => {}); } catch (_) {}
     if ('speechSynthesis' in window && soundEnabled) try { const u = new SpeechSynthesisUtterance('Погнали!'); u.lang = 'ru-RU'; u.rate = rateSteps[rateIdx]; if (preferredVoice) u.voice = preferredVoice; window.speechSynthesis.speak(u); } catch (_) {}
     socket.emit('host:start', { code: roomCode });
   };
