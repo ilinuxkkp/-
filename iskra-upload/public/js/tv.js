@@ -1,33 +1,21 @@
 (function () {
-  const canvas = document.getElementById('fxCanvas');
-  const ctx = canvas ? canvas.getContext('2d') : null;
+  const canvas = document.getElementById('fxCanvas'), ctx = canvas ? canvas.getContext('2d') : null;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const snowflakes = [], confetti = [];
-
   function resizeCanvas() { if (canvas) { canvas.width = window.innerWidth; canvas.height = window.innerHeight; } }
   function spawnConfetti(count = 75) {
     if (!canvas || reducedMotion) return;
     const colors = ['#ef4444', '#fbbf24', '#38bdf8', '#22c55e', '#f472b6'];
-    for (let i = 0; i < count; i++) {
-      confetti.push({
-        x: canvas.width * 0.5 + (Math.random() - 0.5) * 320, y: canvas.height * 0.36,
-        vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 11 - 3, size: Math.random() * 8 + 4,
-        color: colors[Math.floor(Math.random() * colors.length)], rot: Math.random() * 6.28, vrot: (Math.random() - 0.5) * 0.25, life: 115
-      });
-    }
+    for (let i = 0; i < count; i++) confetti.push({ x: canvas.width * 0.5 + (Math.random() - 0.5) * 320, y: canvas.height * 0.36, vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 11 - 3, size: Math.random() * 8 + 4, color: colors[Math.floor(Math.random() * colors.length)], rot: Math.random() * 6.28, vrot: (Math.random() - 0.5) * 0.25, life: 115 });
   }
   function spawnFloatingEmoji(emoji, count = 4) {
     if (reducedMotion) return;
     for (let i = 0; i < count; i++) {
-      const el = document.createElement('div');
-      el.className = 'floating-emoji'; el.textContent = emoji;
-      el.style.left = `${30 + Math.random() * 40}vw`; el.style.top = `${45 + Math.random() * 20}vh`;
-      el.style.animationDelay = `${i * 0.12}s`;
-      document.body.appendChild(el);
-      setTimeout(() => el.remove(), 2300);
+      const el = document.createElement('div'); el.className = 'floating-emoji'; el.textContent = emoji;
+      el.style.left = `${30 + Math.random() * 40}vw`; el.style.top = `${45 + Math.random() * 20}vh`; el.style.animationDelay = `${i * 0.12}s`;
+      document.body.appendChild(el); setTimeout(() => el.remove(), 2300);
     }
   }
-
   if (canvas && ctx && !reducedMotion) {
     resizeCanvas(); window.addEventListener('resize', resizeCanvas);
     for (let i = 0; i < 65; i++) snowflakes.push({ x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight, r: Math.random() * 2.5 + 1, vy: Math.random() * 0.85 + 0.35, vx: (Math.random() - 0.5) * 0.4, a: Math.random() * 0.55 + 0.2 });
@@ -54,11 +42,7 @@
   const gateEl = document.getElementById('tvGate'), gameEl = document.getElementById('tvGame');
   if (!isGameRoute) {
     gateEl.style.display = 'block';
-    document.getElementById('tvCodeForm').onsubmit = (e) => {
-      e.preventDefault();
-      const code = document.getElementById('tvCodeInput').value.trim().toUpperCase();
-      if (code.length >= 3) window.location.href = `/game/${code}`;
-    };
+    document.getElementById('tvCodeForm').onsubmit = (e) => { e.preventDefault(); const code = document.getElementById('tvCodeInput').value.trim().toUpperCase(); if (code.length >= 3) window.location.href = `/game/${code}`; };
     document.getElementById('createQuickRoomBtn').onclick = async () => {
       const res = await fetch('/api/rooms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
       const data = await res.json();
@@ -80,9 +64,10 @@
   const heatPercent = document.getElementById('heatPercent'), heatFill = document.getElementById('heatFill');
   const heatCaption = document.getElementById('heatCaption'), feedList = document.getElementById('feedList');
   const readyCounterBadge = document.getElementById('readyCounterBadge'), inGameWidget = document.getElementById('inGameWidget');
+  const audioUnlockBanner = document.getElementById('audioUnlockBanner');
 
   let soundEnabled = true, lastQuipId = 0, lastPhase = '', currentDeadline = null, currentDurationMs = 0;
-  let preferredVoice = null, speakTimer = null, ttsActive = null;
+  let preferredVoice = null, speakTimer = null, ttsActive = null, audioUnlocked = false, pendingBlockedSpeech = null;
   const rateSteps = [1.2, 1.4, 1.55, 1.7, 1.0];
   let rateIdx = 1;
 
@@ -95,12 +80,27 @@
     ttsActive = !!m.ttsActive;
     if (ttsActive && voiceSelect) voiceSelect.style.display = 'none';
   }).catch(() => { ttsActive = false; });
+
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   let audioCtx = null;
+  function unlockAudioNow() {
+    audioUnlocked = true;
+    if (audioUnlockBanner) audioUnlockBanner.style.display = 'none';
+    try { if (AudioCtx) { if (!audioCtx) audioCtx = new AudioCtx(); if (audioCtx.state === 'suspended') audioCtx.resume(); } } catch (_) {}
+    try { archieAudio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA'; archieAudio.play().catch(() => {}); } catch (_) {}
+    if (pendingBlockedSpeech) {
+      const p = pendingBlockedSpeech; pendingBlockedSpeech = null;
+      speakArchie(p.text, p.staticUrl);
+    }
+  }
+  if (audioUnlockBanner) audioUnlockBanner.onclick = unlockAudioNow;
+  document.addEventListener('pointerdown', () => { if (!audioUnlocked) unlockAudioNow(); }, { once: true });
+
   function playBeep(freq, duration = 0.14, type = 'sine') {
     if (!soundEnabled || !AudioCtx) return;
     try {
       if (!audioCtx) audioCtx = new AudioCtx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
       const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
       osc.type = type; osc.frequency.value = freq;
       gain.gain.setValueAtTime(0.11, audioCtx.currentTime);
@@ -111,8 +111,7 @@
   }
 
   function scoreVoice(v) {
-    const n = (v.name || '').toLowerCase();
-    let s = 0;
+    const n = (v.name || '').toLowerCase(); let s = 0;
     if (n.includes('natural') || n.includes('online')) s += 120;
     if (n.includes('google')) s += 90;
     if (n.includes('dmitry') || n.includes('дмитрий')) s += 60;
@@ -124,11 +123,7 @@
     if (!ruVoices.length) return;
     const prevName = preferredVoice ? preferredVoice.name : null;
     voiceSelect.innerHTML = '';
-    ruVoices.forEach((v) => {
-      const opt = document.createElement('option'); opt.value = v.name;
-      opt.textContent = v.name.replace('Microsoft ', '').replace(' - Russian (Russia)', '');
-      voiceSelect.appendChild(opt);
-    });
+    ruVoices.forEach((v) => { const opt = document.createElement('option'); opt.value = v.name; opt.textContent = v.name.replace('Microsoft ', '').replace(' - Russian (Russia)', ''); voiceSelect.appendChild(opt); });
     preferredVoice = (prevName && ruVoices.find((v) => v.name === prevName)) || ruVoices[0];
     voiceSelect.value = preferredVoice.name;
   }
@@ -166,24 +161,46 @@
   }
 
   let speakReqId = 0;
-  async function speakArchie(text) {
+  async function tryPlayAudioUrl(url) {
+    archieAudio.pause();
+    archieAudio.src = url;
+    archieAudio.playbackRate = rateSteps[rateIdx] >= 1.4 ? 1.14 : 1.0;
+    await archieAudio.play();
+    audioUnlocked = true;
+    if (audioUnlockBanner) audioUnlockBanner.style.display = 'none';
+  }
+  function isAutoplayBlocked(err) {
+    const m = String(err && (err.name || err.message) || '').toLowerCase();
+    return m.includes('notallowed') || m.includes('interact') || m.includes('allowed');
+  }
+
+  async function speakArchie(text, staticUrl = null) {
     if (!soundEnabled || !text) return;
     const reqId = ++speakReqId;
+    if (staticUrl) {
+      try { await tryPlayAudioUrl(staticUrl); return; }
+      catch (err) {
+        if (reqId !== speakReqId) return;
+        if (isAutoplayBlocked(err)) { pendingBlockedSpeech = { text, staticUrl }; if (audioUnlockBanner) audioUnlockBanner.style.display = 'inline-flex'; return; }
+      }
+    }
     if (ttsActive === null) await metaReady;
     if (reqId !== speakReqId) return;
     if (ttsActive) {
-      try {
-        archieAudio.pause();
-        archieAudio.src = `/api/tts?text=${encodeURIComponent(text)}`;
-        archieAudio.playbackRate = rateSteps[rateIdx] >= 1.4 ? 1.14 : 1.0;
-        await archieAudio.play();
-        return;
-      } catch (_) {}
+      try { await tryPlayAudioUrl(`/api/tts?text=${encodeURIComponent(text)}`); return; }
+      catch (err) {
+        if (reqId !== speakReqId) return;
+        if (isAutoplayBlocked(err)) { pendingBlockedSpeech = { text, staticUrl }; if (audioUnlockBanner) audioUnlockBanner.style.display = 'inline-flex'; return; }
+      }
     }
     speakBrowser(text);
   }
 
-  document.getElementById('soundToggleBtn').onclick = (e) => { soundEnabled = !soundEnabled; e.target.textContent = soundEnabled ? '🔊 Звук: ВКЛ' : '🔇 Звук: ВЫКЛ'; if (!soundEnabled) stopSpeech(); };
+  document.getElementById('soundToggleBtn').onclick = (e) => {
+    soundEnabled = !soundEnabled;
+    e.target.textContent = soundEnabled ? '🔊 Звук: ВКЛ' : '🔇 Звук: ВЫКЛ';
+    if (soundEnabled) unlockAudioNow(); else stopSpeech();
+  };
   function escapeHtml(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
   const stageEl = document.getElementById('stageContent'), phaseBadge = document.getElementById('phaseBadge');
@@ -194,11 +211,8 @@
 
   function sendSettings() { socket.emit('host:settings', { code: roomCode, category: settingCat.value, tone: settingTone.value, roundsCount: settingRounds.value }); }
   settingCat.onchange = sendSettings; settingTone.onchange = sendSettings; settingRounds.onchange = sendSettings;
-  document.getElementById('startGameBtn').onclick = () => {
-    try { archieAudio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA'; archieAudio.play().catch(() => {}); } catch (_) {}
-    socket.emit('host:start', { code: roomCode });
-  };
-  document.getElementById('restartBtn').onclick = () => socket.emit('host:restart', { code: roomCode });
+  document.getElementById('startGameBtn').onclick = () => { unlockAudioNow(); socket.emit('host:start', { code: roomCode }); };
+  document.getElementById('restartBtn').onclick = () => { unlockAudioNow(); socket.emit('host:restart', { code: roomCode }); };
 
   setInterval(() => {
     if (!currentDeadline || !currentDurationMs) { timerDisplay.textContent = ''; if (timerProgress) timerProgress.style.width = '0%'; return; }
@@ -209,7 +223,7 @@
     if (timerProgress) timerProgress.style.width = `${Math.min(100, (leftMs / currentDurationMs) * 100)}%`;
   }, 150);
 
-  socket.emit('tv:join', { code: roomCode });
+  socket.on('connect', () => { socket.emit('tv:join', { code: roomCode }); });
   socket.on('room:error', ({ message }) => { stageEl.innerHTML = `<div class='card' style='border-color:var(--red);'><h3>Доступ закрыт</h3><p>${escapeHtml(message)}</p><a href='/#buy' class='btn btn-primary btn-sm'>Оформить доступ</a></div>`; });
   socket.on('room:state', (state) => {
     currentDeadline = state.deadline; currentDurationMs = state.durationMs || 0;
@@ -239,7 +253,7 @@
     else if (state.phase === 'REVEAL') setArchiePose(state.lastAnswerInfo?.correct ? 'state-correct' : 'state-wrong');
     else if (state.phase === 'FINALE') setArchiePose('state-finale');
 
-    if (state.quipId && state.quipId !== lastQuipId) { lastQuipId = state.quipId; speakArchie(state.quip); }
+    if (state.quipId && state.quipId !== lastQuipId) { lastQuipId = state.quipId; speakArchie(state.quip, state.quipAudioUrl); }
 
     settingCat.value = state.category; settingTone.value = state.tone; settingRounds.value = String(state.roundsCount);
     lobbySettings.style.display = state.phase === 'LOBBY' ? 'block' : 'none';
@@ -253,8 +267,9 @@
     else state.players.forEach((p, idx) => {
       const row = document.createElement('div');
       row.className = 'player-row' + (p.id === state.answeringPlayerId ? ' answering' : '');
+      const conn = p.connected === false ? ' 🔌' : '';
       const mark = state.phase === 'REVEAL' ? (p.ready ? ' ✅' : ' ⏳') : (p.id === state.answeringPlayerId ? ' 🎙️' : (p.lockedOut ? ' ❌' : ''));
-      row.innerHTML = `<div style="flex:1; padding-right:10px;"><div><strong>${idx + 1}. ${escapeHtml(p.avatar)} ${escapeHtml(p.name)}</strong>${mark}</div><div class="player-score-bar"><div class="player-score-fill" style="width:${Math.min(100, Math.round((p.score / maxScore) * 100))}%;"></div></div></div><div style="font-weight:900; color:var(--cyan); font-size:1.05rem;">${p.score}</div>`;
+      row.innerHTML = `<div style="flex:1; padding-right:10px;"><div><strong>${idx + 1}. ${escapeHtml(p.avatar)} ${escapeHtml(p.name)}</strong>${mark}${conn}</div><div class="player-score-bar"><div class="player-score-fill" style="width:${Math.min(100, Math.round((p.score / maxScore) * 100))}%;"></div></div></div><div style="font-weight:900; color:var(--cyan); font-size:1.05rem;">${p.score}</div>`;
       playersList.appendChild(row);
     });
 
@@ -273,16 +288,16 @@
         (info ? `<div style="margin-bottom:10px; color:${info.correct ? '#86efac' : '#fca5a5'}; font-weight:600;">${info.playerName ? `${escapeHtml(info.playerName)}: «${escapeHtml(info.text)}»` : escapeHtml(info.text)}</div>` : '') +
         `<div style="margin-bottom:10px; color:var(--green); font-size:0.9rem; font-weight:700;">👍 Жмите «ГОТОВ» на телефонах (${state.readyCount}/${state.players.length}) — или вручную:</div>` +
         `<div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;"><button id="nextRoundBtn" class="btn btn-primary btn-sm">Следующий вопрос →</button>${canOverride ? `<button id="overrideBtn" class="btn btn-secondary btn-sm">Засчитать вручную</button>` : ''}</div>`;
-      document.getElementById('nextRoundBtn').onclick = () => socket.emit('host:next', { code: roomCode });
+      document.getElementById('nextRoundBtn').onclick = () => { unlockAudioNow(); socket.emit('host:next', { code: roomCode }); };
       const overrideBtn = document.getElementById('overrideBtn');
-      if (overrideBtn) overrideBtn.onclick = () => socket.emit('host:override', { code: roomCode, accept: true });
+      if (overrideBtn) overrideBtn.onclick = () => { unlockAudioNow(); socket.emit('host:override', { code: roomCode, accept: true }); };
     } else if (state.phase === 'FINALE') {
       phaseBadge.textContent = '🥂 ФИНАЛ ШОУ';
       const top = state.players[0];
       stageEl.innerHTML = `<h2 style="font-size:1.9rem; margin:6px 0 10px;">🏆 Чемпион вечера</h2>` +
         (top ? `<div class="card" style="background:linear-gradient(135deg, rgba(251,191,36,0.22), rgba(239,68,68,0.18)); border-color:var(--gold); margin-bottom:14px; padding:14px;"><div style="font-size:2rem;">${escapeHtml(top.avatar)} ${escapeHtml(top.name)}</div><div style="font-size:1.25rem; font-weight:800; color:var(--gold);">${top.score} баллов</div></div>` : '<p>Игроки не набрали баллов.</p>') +
         `<button id="playAgainBtn" class="btn btn-primary">Сыграть ещё раз 🎄</button>`;
-      document.getElementById('playAgainBtn').onclick = () => socket.emit('host:restart', { code: roomCode });
+      document.getElementById('playAgainBtn').onclick = () => { unlockAudioNow(); socket.emit('host:restart', { code: roomCode }); };
     }
   });
 })();
