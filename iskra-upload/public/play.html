@@ -8,7 +8,7 @@
 <body>
   <div class="garland" aria-hidden="true"><span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span></div>
   <div class="phone-shell">
-    <div style="display:flex; justify-content:space-between; align-items:center;"><a href="/" class="logo"><span class="logo-mark">🎄</span><span>ИСКРА</span></a><span id="playerScoreBadge" style="display:none; font-weight:800; color:var(--cyan);">0 баллов</span></div>
+    <div style="display:flex; justify-content:space-between; align-items:center;"><a href="/" class="logo"><span class="logo-mark">🎄</span><span>ИСКРА</span></a><div style="display:flex;align-items:center;gap:8px;"><span id="connStatusBadge" style="display:none;font-size:0.78rem;color:#86efac;">🟢</span><span id="playerScoreBadge" style="display:none; font-weight:800; color:var(--cyan);">0 баллов</span><button id="leaveRoomBtn" type="button" class="btn btn-secondary btn-sm" style="display:none;padding:4px 9px;font-size:0.75rem;">Выйти</button></div></div>
     <div id="joinScreen" class="card" style="margin:auto 0;">
       <h1 style="margin:0 0 10px; font-size:1.6rem;">Вход в игру</h1>
       <form id="joinForm">
@@ -36,6 +36,6 @@
     </div>
     <div style="text-align:center; color:var(--muted); font-size:0.82rem;">С Наступающим! Держите экран включённым</div>
   </div>
-  <script src="/socket.io/socket.io.js"></script><script src="/js/play.js?v=6"></script>
+  <script src="/socket.io/socket.io.js"></script><script src="/js/play.js?v=12"></script>
 </body>
 </html>
