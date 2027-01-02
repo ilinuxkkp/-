@@ -3,30 +3,19 @@
 <head>
   <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Новогоднее шоу — ИСКРА</title>
-  <link rel="stylesheet" href="/css/style.css?v=6" />
-  <link rel="stylesheet" href="/css/studio.css?v=6" />
+  <link rel="stylesheet" href="/css/style.css?v=16" /><link rel="stylesheet" href="/css/studio.css?v=16" />
 </head>
 <body>
   <canvas id="fxCanvas"></canvas>
-  <div class="garland" aria-hidden="true">
-    <span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span>
-    <span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span>
-    <span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span>
-  </div>
+  <div class="garland" aria-hidden="true"><span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span></div>
 
   <div id="tvGate" class="container" style="padding: 70px 0; max-width: 540px; display:none;">
     <a href="/" class="logo" style="margin-bottom:28px;"><span class="logo-mark">🎄</span><span>ИСКРА • Новогодний ТВ</span></a>
     <div class="card">
       <h1 style="margin:0 0 10px;">Подключить экран</h1>
       <p style="color:var(--muted); margin-bottom:20px;">Введите 4-значный код вашего заказа или создайте новую комнату.</p>
-      <form id="tvCodeForm" style="display:flex; gap:10px; margin-bottom:18px;">
-        <input id="tvCodeInput" class="input" maxlength="6" placeholder="Например: ABCD" style="text-transform:uppercase; font-weight:800; letter-spacing:0.12em;" />
-        <button type="submit" class="btn btn-primary">Открыть</button>
-      </form>
-      <div style="border-top:1px solid var(--card-border); padding-top:16px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
-        <span style="color:var(--muted); font-size:0.9rem;">Нет кода?</span>
-        <button id="createQuickRoomBtn" class="btn btn-secondary btn-sm">Создать комнату сейчас</button>
-      </div>
+      <form id="tvCodeForm" style="display:flex; gap:10px; margin-bottom:18px;"><input id="tvCodeInput" class="input" maxlength="6" placeholder="Например: ABCD" style="text-transform:uppercase; font-weight:800; letter-spacing:0.12em;" /><button type="submit" class="btn btn-primary">Открыть</button></form>
+      <div style="border-top:1px solid var(--card-border); padding-top:16px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;"><span style="color:var(--muted); font-size:0.9rem;">Нет кода?</span><button id="createQuickRoomBtn" class="btn btn-secondary btn-sm">Создать комнату сейчас</button></div>
     </div>
   </div>
 
@@ -48,89 +37,43 @@
 
     <div class="tv-grid-3">
       <div class="tv-widget-col">
-        <div class="widget-card" style="flex:1; min-height:0; overflow-y:auto;">
-          <div class="widget-title"><span>🏆 За столом (<span id="playersCount">0</span>)</span><span id="readyCounterBadge" style="color:var(--green); display:none;">Готовы: 0/0</span></div>
-          <div id="playersList"></div>
-        </div>
-        <div class="widget-card">
-          <div class="widget-title"><span>⚡ Эфир шоу</span></div>
-          <div id="feedList" class="feed-list"></div>
-        </div>
+        <div class="widget-card" style="flex:1; min-height:0; overflow-y:auto;"><div class="widget-title"><span>🏆 За столом (<span id="playersCount">0</span>)</span><span id="readyCounterBadge" style="color:var(--green); display:none;">Готовы: 0/0</span></div><div id="playersList"></div></div>
+        <div class="widget-card"><div class="widget-title"><span>⚡ Эфир шоу</span></div><div id="feedList" class="feed-list"></div></div>
       </div>
 
       <div class="tv-stage" id="tvStageBox">
-        <div style="width:100%;">
-          <div class="tv-stage-header"><span id="phaseBadge" class="section-tag" style="margin:0;">СБОР ЗА СТОЛОМ</span><span id="timerDisplay" style="font-weight:900; font-size:1.35rem; color:var(--gold);"></span></div>
-          <div class="tv-progress-wrap"><div id="timerProgress" class="tv-progress-bar"></div></div>
-        </div>
-
+        <div style="width:100%;"><div class="tv-stage-header"><span id="phaseBadge" class="section-tag" style="margin:0;">СБОР ЗА СТОЛОМ</span><span id="timerDisplay" style="font-weight:900; font-size:1.35rem; color:var(--gold);"></span></div><div class="tv-progress-wrap"><div id="timerProgress" class="tv-progress-bar"></div></div></div>
         <div class="archie-stage-wrap">
           <svg id="archieSvg" class="archie-svg state-idle" viewBox="0 0 260 260" aria-label="Ведущий Арчи">
-            <defs>
-              <radialGradient id="spotGrad" cx="50%" cy="45%" r="50%"><stop offset="0%" stop-color="#fbbf24" stop-opacity="0.32" /><stop offset="100%" stop-color="#fbbf24" stop-opacity="0" /></radialGradient>
-              <linearGradient id="suitGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e293b" /><stop offset="100%" stop-color="#0f172a" /></linearGradient>
-            </defs>
+            <defs><radialGradient id="spotGrad" cx="50%" cy="45%" r="50%"><stop offset="0%" stop-color="#fbbf24" stop-opacity="0.32" /><stop offset="100%" stop-color="#fbbf24" stop-opacity="0" /></radialGradient><linearGradient id="suitGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e293b" /><stop offset="100%" stop-color="#0f172a" /></linearGradient></defs>
             <circle cx="130" cy="128" r="118" fill="url(#spotGrad)" />
             <g id="archieBody">
-              <g id="archieArmR">
-                <path d="M170 156 C198 164, 206 188, 198 206" stroke="#1e293b" stroke-width="22" stroke-linecap="round" fill="none" />
-                <circle cx="197" cy="206" r="11" fill="#f3c6a5" />
-                <g id="archieChampagne"><path d="M192 178 L208 178 L203 196 L197 196 Z" fill="#fef08a" stroke="#fff" stroke-width="1.5" /><line x1="200" y1="196" x2="200" y2="208" stroke="#e2e8f0" stroke-width="2.5" /><line x1="193" y1="208" x2="207" y2="208" stroke="#e2e8f0" stroke-width="2.5" /></g>
-              </g>
-              <path d="M74 238 C74 176, 94 148, 130 148 C166 148, 186 176, 186 238 Z" fill="url(#suitGrad)" />
-              <polygon points="113,148 147,148 130,196" fill="#f8fafc" />
-              <polygon points="114,151 130,159 114,167" fill="#ef4444" /><polygon points="146,151 130,159 146,167" fill="#ef4444" /><circle cx="130" cy="159" r="4.5" fill="#fbbf24" />
-              <g id="archieArmL">
-                <path d="M90 156 C62 166, 56 190, 68 205" stroke="#1e293b" stroke-width="22" stroke-linecap="round" fill="none" />
-                <circle cx="69" cy="204" r="11" fill="#f3c6a5" />
-                <rect x="65" y="182" width="7" height="24" rx="3" fill="#475569" transform="rotate(-24 69 194)" /><circle cx="62" cy="180" r="8.5" fill="#94a3b8" stroke="#334155" stroke-width="2" />
-              </g>
-              <g id="archieHead">
-                <rect x="119" y="128" width="22" height="24" rx="8" fill="#e5b18c" /><circle cx="88" cy="100" r="9" fill="#e5b18c" /><circle cx="172" cy="100" r="9" fill="#e5b18c" />
-                <rect x="90" y="56" width="80" height="86" rx="38" fill="#f3c6a5" />
-                <path d="M88 86 C86 54, 114 44, 134 46 C158 46, 174 60, 172 86 C164 72, 146 66, 130 68 C110 66, 95 74, 88 86 Z" fill="#1e293b" />
-                <g id="archieHat" transform="translate(0, -4)"><path d="M92 64 C104 20, 144 12, 176 44 C156 46, 146 56, 166 64 Z" fill="#dc2626" /><rect x="86" y="58" width="88" height="14" rx="7" fill="#f8fafc" /><circle cx="178" cy="46" r="9" fill="#f8fafc" /></g>
-                <path id="archieBrowL" d="M104 86 Q113 81 122 86" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round" fill="none" />
-                <path id="archieBrowR" d="M138 86 Q147 81 156 86" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round" fill="none" />
-                <g id="archieEyeL"><circle cx="113" cy="98" r="5.5" fill="#0f172a" /><circle cx="115" cy="96" r="1.8" fill="#fff" /></g>
-                <g id="archieEyeR"><circle cx="147" cy="98" r="5.5" fill="#0f172a" /><circle cx="149" cy="96" r="1.8" fill="#fff" /></g>
-                <path d="M130 98 L127 110 L133 111" stroke="#d49a73" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-                <path id="archieMouthSmile" d="M116 121 Q130 132 144 121" stroke="#7c2d12" stroke-width="3.5" stroke-linecap="round" fill="none" />
-                <ellipse id="archieMouthOpen" cx="130" cy="123" rx="10" ry="7" fill="#7f1d1d" style="opacity:0;" />
-              </g>
+              <g id="archieArmR"><path d="M170 156 C198 164, 206 188, 198 206" stroke="#1e293b" stroke-width="22" stroke-linecap="round" fill="none" /><circle cx="197" cy="206" r="11" fill="#f3c6a5" /><g id="archieChampagne"><path d="M192 178 L208 178 L203 196 L197 196 Z" fill="#fef08a" stroke="#fff" stroke-width="1.5" /><line x1="200" y1="196" x2="200" y2="208" stroke="#e2e8f0" stroke-width="2.5" /><line x1="193" y1="208" x2="207" y2="208" stroke="#e2e8f0" stroke-width="2.5" /></g></g>
+              <path d="M74 238 C74 176, 94 148, 130 148 C166 148, 186 176, 186 238 Z" fill="url(#suitGrad)" /><polygon points="113,148 147,148 130,196" fill="#f8fafc" /><polygon points="114,151 130,159 114,167" fill="#ef4444" /><polygon points="146,151 130,159 146,167" fill="#ef4444" /><circle cx="130" cy="159" r="4.5" fill="#fbbf24" />
+              <g id="archieArmL"><path d="M90 156 C62 166, 56 190, 68 205" stroke="#1e293b" stroke-width="22" stroke-linecap="round" fill="none" /><circle cx="69" cy="204" r="11" fill="#f3c6a5" /><rect x="65" y="182" width="7" height="24" rx="3" fill="#475569" transform="rotate(-24 69 194)" /><circle cx="62" cy="180" r="8.5" fill="#94a3b8" stroke="#334155" stroke-width="2" /></g>
+              <g id="archieHead"><rect x="119" y="128" width="22" height="24" rx="8" fill="#e5b18c" /><circle cx="88" cy="100" r="9" fill="#e5b18c" /><circle cx="172" cy="100" r="9" fill="#e5b18c" /><rect x="90" y="56" width="80" height="86" rx="38" fill="#f3c6a5" /><path d="M88 86 C86 54, 114 44, 134 46 C158 46, 174 60, 172 86 C164 72, 146 66, 130 68 C110 66, 95 74, 88 86 Z" fill="#1e293b" /><g id="archieHat" transform="translate(0, -4)"><path d="M92 64 C104 20, 144 12, 176 44 C156 46, 146 56, 166 64 Z" fill="#dc2626" /><rect x="86" y="58" width="88" height="14" rx="7" fill="#f8fafc" /><circle cx="178" cy="46" r="9" fill="#f8fafc" /></g><path id="archieBrowL" d="M104 86 Q113 81 122 86" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round" fill="none" /><path id="archieBrowR" d="M138 86 Q147 81 156 86" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round" fill="none" /><g id="archieEyeL"><circle cx="113" cy="98" r="5.5" fill="#0f172a" /><circle cx="115" cy="96" r="1.8" fill="#fff" /></g><g id="archieEyeR"><circle cx="147" cy="98" r="5.5" fill="#0f172a" /><circle cx="149" cy="96" r="1.8" fill="#fff" /></g><path d="M130 98 L127 110 L133 111" stroke="#d49a73" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" /><path id="archieMouthSmile" d="M116 121 Q130 132 144 121" stroke="#7c2d12" stroke-width="3.5" stroke-linecap="round" fill="none" /><ellipse id="archieMouthOpen" cx="130" cy="123" rx="10" ry="7" fill="#7f1d1d" style="opacity:0;" /></g>
             </g>
           </svg>
-          <div class="archie-bubble" id="archieBubbleBox">
-            <span class="eq-bars" style="margin-right:8px;"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></span>
-            <strong>Арчи:</strong> <span id="archieQuip">С Наступающим!</span>
-          </div>
+          <div class="archie-bubble" id="archieBubbleBox"><span class="eq-bars" style="margin-right:8px;"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></span><strong>Арчи:</strong> <span id="archieQuip">С Наступающим!</span></div>
         </div>
-        <button id="audioUnlockBanner" class="btn btn-primary" style="display:none; margin:8px auto; background:linear-gradient(135deg,#f59e0b,#ef4444);">🔇 Звук заблокирован браузером — нажмите, чтобы включить голос Арчи!</button><div id="stageContent" class="tv-question-box"></div>
+        <button id="audioUnlockBanner" class="btn btn-primary" style="display:none; margin:8px auto; background:linear-gradient(135deg,#f59e0b,#ef4444);">🔇 Звук заблокирован — нажмите, чтобы включить голос Арчи!</button>
+        <div id="stageContent" class="tv-question-box"></div>
       </div>
 
       <div class="tv-widget-col">
-        <div class="widget-card">
-          <div class="widget-title"><span>🔥 Градус вечера</span><span id="heatPercent" style="color:var(--gold);">15%</span></div>
-          <div class="heat-meter"><div id="heatFill" class="heat-fill" style="width:15%;"></div></div>
-          <div id="heatCaption" style="font-size:0.85rem; color:var(--muted);">Разогреваемся перед тостами</div>
-        </div>
+        <div class="widget-card"><div class="widget-title"><span>🔥 Градус вечера</span><span id="heatPercent" style="color:var(--gold);">15%</span></div><div class="heat-meter"><div id="heatFill" class="heat-fill" style="width:15%;"></div></div><div id="heatCaption" style="font-size:0.85rem; color:var(--muted);">Разогреваемся</div></div>
         <div class="widget-card" id="lobbySettings">
           <div class="widget-title"><span>🎛️ Настройки шоу</span></div>
           <div class="form-group"><label for="settingCategory">Тема вопросов</label><select id="settingCategory" class="input"><option value="holiday">🎄 Новогодний</option><option value="party18">🔥 Вечеринка 18+</option><option value="all">🎲 Микс из всех тем</option><option value="cinema">🎬 Кинозал</option><option value="music">🎵 Меломаны</option><option value="science">🧠 Кругозор</option><option value="family">✨ Семейный</option></select></div>
           <div class="form-group"><label for="settingTone">Характер Арчи</label><select id="settingTone" class="input"><option value="adult18">🔞 18+ Без тормозов</option><option value="spicy">🌶️ Острый на язык</option><option value="friendly">🥂 Дружелюбный</option></select></div>
-          <div class="form-group"><label for="settingRounds">Раунды</label><select id="settingRounds" class="input"><option value="4">4 раунда</option><option value="6" selected>6 раундов</option><option value="10">10 раундов</option></select></div>
+          <div class="form-group"><label for="settingRounds">Раунды</label><select id="settingRounds" class="input"><option value="6">6 раундов</option><option value="10">10 раундов</option><option value="20" selected>20 раундов</option></select></div>
+          <label class="checkbox-row" style="margin-bottom:12px;"><input id="settingMegaBank" type="checkbox" checked /><span>Мега-база (12 000+ вопросов)</span></label>
           <button id="startGameBtn" class="btn btn-primary" style="width:100%;">🎄 Начать шоу!</button>
         </div>
-        <div class="widget-card" id="inGameWidget" style="display:none;">
-          <div class="widget-title"><span>📱 Управление</span></div>
-          <div style="font-size:0.88rem; color:var(--muted); display:grid; gap:8px;">
-            <div>• После ответа жмите <strong>«👍 ГОТОВ»</strong> на телефонах — следующий вопрос откроется сам!</div>
-            <div>• Верно: <strong style="color:var(--green);">+100</strong> • Ошибка: <strong style="color:var(--red);">−20</strong></div>
-          </div>
-        </div>
+        <div class="widget-card" id="inGameWidget" style="display:none;"><div class="widget-title"><span>📱 Управление</span></div><div style="font-size:0.88rem; color:var(--muted); display:grid; gap:8px;"><div>• Отвечают только голосом после 3-2-1!</div><div>• После раунда жмите <strong>«👍 ГОТОВ»</strong>!</div><div>• Верно: <strong style="color:var(--green);">+100</strong> • Ошибка: <strong style="color:var(--red);">−20</strong></div></div></div>
       </div>
     </div>
   </div>
-  <script src="/socket.io/socket.io.js"></script><script src="/js/tv.js?v=12"></script>
+  <script src="/socket.io/socket.io.js"></script><script src="/js/tv.js?v=16"></script>
 </body>
 </html>

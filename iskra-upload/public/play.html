@@ -3,39 +3,47 @@
 <head>
   <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <title>Пульт игрока — ИСКРА 🎄</title>
-  <link rel="stylesheet" href="/css/style.css?v=6" /><link rel="stylesheet" href="/css/studio.css?v=6" />
+  <link rel="stylesheet" href="/css/style.css?v=16" /><link rel="stylesheet" href="/css/studio.css?v=16" />
+  <style>
+    .preset-names-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;max-height:220px;overflow-y:auto;margin-bottom:10px;padding-right:4px}
+    .preset-name-btn{text-align:left;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);background:var(--bg);color:var(--text);font-size:0.84rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px}
+    .preset-name-btn.selected{border-color:var(--accent);background:rgba(239,68,68,0.22)}
+    .big-mic-btn{width:min(240px,68vw);height:min(240px,68vw);margin:16px auto;border-radius:50%;border:0;background:radial-gradient(circle at 32% 28%,#38bdf8,#0284c7);color:#fff;font-size:1.25rem;font-weight:900;padding:16px;box-shadow:0 14px 0 #075985,0 22px 38px rgba(56,189,248,0.4);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;transition:transform 0.1s ease,background 0.2s ease}
+    .big-mic-btn.recording{background:radial-gradient(circle at 32% 28%,#ff7676,#dc2626);box-shadow:0 10px 0 #7f1d1d,0 0 38px rgba(239,68,68,0.75);animation:micPulse 1s ease-in-out infinite}
+    .big-mic-btn:disabled{background:#2b334d;box-shadow:0 8px 0 #181d2e;color:#94a3b8;animation:none;cursor:not-allowed}
+    @keyframes micPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+  </style>
 </head>
 <body>
   <div class="garland" aria-hidden="true"><span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span></div>
   <div class="phone-shell">
-    <div style="display:flex; justify-content:space-between; align-items:center;"><a href="/" class="logo"><span class="logo-mark">🎄</span><span>ИСКРА</span></a><div style="display:flex;align-items:center;gap:8px;"><span id="connStatusBadge" style="display:none;font-size:0.78rem;color:#86efac;">🟢</span><span id="playerScoreBadge" style="display:none; font-weight:800; color:var(--cyan);">0 баллов</span><button id="leaveRoomBtn" type="button" class="btn btn-secondary btn-sm" style="display:none;padding:4px 9px;font-size:0.75rem;">Выйти</button></div></div>
-    <div id="joinScreen" class="card" style="margin:auto 0;">
-      <h1 style="margin:0 0 10px; font-size:1.6rem;">Вход в игру</h1>
+    <div style="display:flex;justify-content:space-between;align-items:center;"><a href="/" class="logo"><span class="logo-mark">🎄</span><span>ИСКРА</span></a><div style="display:flex;align-items:center;gap:8px;"><span id="connStatusBadge" style="display:none;font-size:0.78rem;color:#86efac;">🟢</span><span id="playerScoreBadge" style="display:none;font-weight:800;color:var(--cyan);">0 баллов</span><button id="leaveRoomBtn" type="button" class="btn btn-secondary btn-sm" style="display:none;padding:4px 9px;font-size:0.75rem;">Выйти</button></div></div>
+    <div id="joinScreen" class="card" style="margin:auto 0;padding:18px;">
+      <h1 style="margin:0 0 10px;font-size:1.5rem;">Вход за стол</h1>
       <form id="joinForm">
-        <div class="form-group"><label for="joinCode">Код с экрана ТВ</label><input id="joinCode" class="input" maxlength="6" placeholder="ABCD" style="text-transform:uppercase; font-weight:800; letter-spacing:0.12em;" required /></div>
-        <div class="form-group"><label for="joinName">Ваше имя</label><input id="joinName" class="input" maxlength="18" placeholder="Например: Аня" required /></div>
-        <div class="form-group"><label>Значок</label><div class="avatar-picker" id="avatarPicker"><button type="button" class="avatar-opt selected">🎄</button><button type="button" class="avatar-opt">🥂</button><button type="button" class="avatar-opt">🎅</button><button type="button" class="avatar-opt">🦊</button><button type="button" class="avatar-opt">🔥</button><button type="button" class="avatar-opt">🍾</button></div></div>
-        <div id="joinError" class="error-text" style="margin-bottom:12px;"></div>
+        <div class="form-group" style="margin-bottom:12px;"><label for="joinCode">Код с экрана ТВ</label><input id="joinCode" class="input" maxlength="6" placeholder="ABCD" style="text-transform:uppercase;font-weight:800;letter-spacing:0.12em;" required /></div>
+        <div id="presetBlock">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><span style="font-size:0.86rem;font-weight:700;">Выберите имя <span id="themeNameHint" style="color:var(--gold);"></span></span><button type="button" id="randomNameBtn" class="btn btn-secondary btn-sm" style="padding:5px 10px;font-size:0.78rem;">🎲 Случайное</button></div>
+          <div id="presetNamesGrid" class="preset-names-grid"></div>
+          <div style="text-align:right;margin-bottom:10px;"><button type="button" id="toggleCustomBtn" style="background:none;border:0;color:var(--cyan);font-size:0.82rem;cursor:pointer;text-decoration:underline;">✏️ Написать своё имя</button></div>
+        </div>
+        <div id="customBlock" style="display:none;">
+          <div class="form-group" style="margin-bottom:10px;"><label for="joinName">Ваше имя</label><input id="joinName" class="input" maxlength="18" placeholder="Например: Аня" /></div>
+          <div class="form-group" style="margin-bottom:10px;"><label>Значок</label><div class="avatar-picker" id="avatarPicker"><button type="button" class="avatar-opt selected">🎄</button><button type="button" class="avatar-opt">🥂</button><button type="button" class="avatar-opt">🎅</button><button type="button" class="avatar-opt">🦊</button><button type="button" class="avatar-opt">🔥</button><button type="button" class="avatar-opt">🍾</button></div></div>
+          <div style="text-align:right;margin-bottom:10px;"><button type="button" id="backToPresetsBtn" style="background:none;border:0;color:var(--cyan);font-size:0.82rem;cursor:pointer;text-decoration:underline;">← Выбрать смешное из списка</button></div>
+        </div>
+        <div id="joinError" class="error-text" style="margin-bottom:10px;"></div>
         <button type="submit" class="btn btn-primary" style="width:100%;">Войти за стол</button>
       </form>
     </div>
-    <div id="padScreen" style="display:none; text-align:center; margin:auto 0;">
-      <div id="padQuestion" style="font-weight:700; font-size:1.05rem; margin-bottom:12px; color:var(--muted);"></div>
-      <div id="buzzerArea"><button id="bigBuzzer" class="big-buzzer-btn">ЖАТЬ!</button><div id="buzzerHint" style="color:var(--muted); font-size:0.95rem;">Ждите начала раунда</div></div>
-      <div id="readyArea" class="card" style="display:none; text-align:center;">
-        <h3 id="readyAnswerTitle" style="margin:0 0 12px; color:var(--cyan);"></h3>
-        <button id="readyNextBtn" class="btn btn-primary" style="width:100%; padding:18px; font-size:1.15rem; background:linear-gradient(135deg, #16a34a, #22c55e);">👍 ГОТОВ К СЛЕДУЮЩЕМУ!</button>
-        <div id="readyProgressText" style="margin-top:12px; color:var(--muted); font-size:0.9rem;"></div>
-      </div>
-      <div id="answerArea" class="card" style="display:none; text-align:left;">
-        <h3 style="margin:0 0 10px; color:var(--gold);">Ваш ход!</h3>
-        <button type="button" id="voiceBtn" class="btn btn-cyan" style="width:100%; margin-bottom:12px; font-size:1.05rem;">🎙️ Нажать и сказать голосом</button>
-        <div id="voiceStatus" style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;"></div>
-        <form id="answerForm"><div class="form-group"><input id="answerInput" class="input" placeholder="Или введите ответ текстом (можно 🎤 на клавиатуре)" autocomplete="off" /></div><button type="submit" class="btn btn-primary" style="width:100%;">Отправить ответ</button></form>
-      </div>
+    <div id="padScreen" style="display:none;text-align:center;margin:auto 0;">
+      <div id="padQuestion" style="font-weight:700;font-size:1.05rem;margin-bottom:12px;color:var(--muted);"></div>
+      <div id="buzzerArea"><button id="bigBuzzer" class="big-buzzer-btn">ЖАТЬ!</button><div id="buzzerHint" style="color:var(--muted);font-size:0.95rem;">Ждите начала раунда</div></div>
+      <div id="readyArea" class="card" style="display:none;text-align:center;"><h3 id="readyAnswerTitle" style="margin:0 0 12px;color:var(--cyan);"></h3><button id="readyNextBtn" class="btn btn-primary" style="width:100%;padding:18px;font-size:1.15rem;background:linear-gradient(135deg,#16a34a,#22c55e);">👍 ГОТОВ К СЛЕДУЮЩЕМУ!</button><div id="readyProgressText" style="margin-top:12px;color:var(--muted);font-size:0.9rem;"></div></div>
+      <div id="answerArea" class="card" style="display:none;text-align:center;padding:20px;"><h3 style="margin:0 0 6px;color:var(--gold);">Ваш ход! Отвечайте голосом</h3><button type="button" id="voiceBtn" class="big-mic-btn"><span style="font-size:2.8rem;">🎙️</span><span id="voiceBtnLabel">НАЖМИ И ГОВОРИ</span></button><div id="voiceTranscript" style="min-height:24px;font-weight:700;color:var(--text);margin-bottom:6px;"></div><div id="voiceStatus" style="font-size:0.86rem;color:var(--muted);">Нажмите на синий микрофон и чётко произнесите ответ</div></div>
     </div>
-    <div style="text-align:center; color:var(--muted); font-size:0.82rem;">С Наступающим! Держите экран включённым</div>
+    <div style="text-align:center;color:var(--muted);font-size:0.82rem;">С Наступающим! Держите экран включённым</div>
   </div>
-  <script src="/socket.io/socket.io.js"></script><script src="/js/play.js?v=12"></script>
+  <script src="/socket.io/socket.io.js"></script><script src="/js/play.js?v=16"></script>
 </body>
 </html>

@@ -1,226 +1,79 @@
 <!DOCTYPE html>
 <html lang="ru">
-<head>
-  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Админ-панель — ИСКРА</title>
-  <link rel="stylesheet" href="/css/style.css?v=9" />
-</head>
+<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Админ-панель — ИСКРА</title><link rel="stylesheet" href="/css/style.css?v=16" /></head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a href="/" class="logo"><span class="logo-mark">👑</span><span>ИСКРА • Админка</span></a>
-      <div class="header-actions">
-        <a href="/" class="btn btn-secondary btn-sm">На сайт</a>
-        <button id="logoutBtn" class="btn btn-secondary btn-sm" style="display:none;">Выйти</button>
-      </div>
-    </div>
-  </header>
-
-  <main class="container" style="padding: 36px 0; max-width: 1100px;">
-    <div id="loginBox" class="card" style="max-width:420px; margin:40px auto;">
-      <h2 style="margin:0 0 10px;">Вход администратора</h2>
-      <p style="color:var(--muted); font-size:0.9rem;">Пароль по умолчанию: <code>iskra2026</code></p>
-      <form id="loginForm">
-        <div class="form-group"><input id="adminPassInput" type="password" class="input" placeholder="Пароль" required /></div>
-        <div id="loginErr" class="error-text" style="margin-bottom:10px;"></div>
-        <button type="submit" class="btn btn-primary" style="width:100%;">Войти</button>
-      </form>
-    </div>
-
-    <div id="panelBox" style="display:none; gap:22px;">
+  <header class="site-header"><div class="container header-inner"><a href="/" class="logo"><span class="logo-mark">👑</span><span>ИСКРА • Админка</span></a><div class="header-actions"><a href="/" class="btn btn-secondary btn-sm">На сайт</a><button id="logoutBtn" class="btn btn-secondary btn-sm" style="display:none;">Выйти</button></div></div></header>
+  <main class="container" style="padding:36px 0;max-width:1100px;">
+    <div id="loginBox" class="card" style="max-width:420px;margin:40px auto;"><h2 style="margin:0 0 10px;">Вход администратора</h2><p style="color:var(--muted);font-size:0.9rem;">Пароль по умолчанию: <code>iskra2026</code></p><form id="loginForm"><div class="form-group"><input id="adminPassInput" type="password" class="input" placeholder="Пароль" required /></div><div id="loginErr" class="error-text" style="margin-bottom:10px;"></div><button type="submit" class="btn btn-primary" style="width:100%;">Войти</button></form></div>
+    <div id="panelBox" style="display:none;gap:22px;">
       <div class="pricing-grid" style="margin-bottom:22px;">
         <div class="card">
-          <h3 style="margin-top:0;">🎛️ Управление сайтом и ЮKassa</h3>
+          <h3 style="margin-top:0;">🎛️ Управление сайтом, ЮKassa и Голосом</h3>
           <form id="settingsForm">
-            <div class="form-group">
-              <label for="sMode">Режим оплаты на сайте</label>
-              <select id="sMode" class="input">
-                <option value="yookassa">💳 ЮKassa (настоящая оплата)</option>
-                <option value="manual">🖐️ Ручное включение (заказ → жду вас)</option>
-                <option value="demo">🧪 Демо (моментально бесплатно)</option>
-              </select>
-            </div>
-            <div class="form-group"><label for="sPrice">Цена доступа (₽)</label><input id="sPrice" type="number" class="input" min="1" value="490" /></div>
+            <div class="form-group"><label for="sMode">Режим оплаты</label><select id="sMode" class="input"><option value="yookassa">💳 ЮKassa</option><option value="manual">🖐️ Ручное включение</option><option value="demo">🧪 Демо</option></select></div>
+            <div class="form-group"><label for="sPrice">Цена (₽)</label><input id="sPrice" type="number" class="input" min="1" value="490" /></div>
             <label class="checkbox-row"><input id="sFreeRooms" type="checkbox" /><span>Разрешить бесплатные комнаты на <code>/tv</code></span></label>
-            <label class="checkbox-row"><input id="sReceipt" type="checkbox" /><span>Передавать чек (54-ФЗ) в ЮKassa</span></label>
-            <div class="form-group"><label for="sShopId">ЮKassa Shop ID <span id="envBadge" style="color:var(--green); font-size:0.8rem;"></span></label><input id="sShopId" class="input" /></div>
-            <div class="form-group"><label for="sSecret">ЮKassa Секретный ключ</label><input id="sSecret" type="password" class="input" placeholder="Оставьте пустым, если сохранён" /></div><hr style="border:0;border-top:1px solid var(--card-border);margin:14px 0;"><div class="form-group"><label for="sTtsProvider">🎙️ Голос Арчи <span id="ttsBadge" style="color:var(--green);font-size:0.8rem;"></span></label><select id="sTtsProvider" class="input"><option value="browser">Встроенный голос браузера (бесплатно)</option><option value="elevenlabs">ElevenLabs (живой диктор)</option><option value="yandex">Yandex SpeechKit (русские голоса)</option><option value="openai">OpenAI TTS (Onyx)</option></select></div><div class="form-group"><label for="sTtsVoice">ID голоса (напр. pNInz6obpgDQGcFmaJgB или filipp / ermil)</label><input id="sTtsVoice" class="input" placeholder="Оставьте пустым для голоса по умолчанию" /></div><div class="form-group"><label for="sTtsKey">API-ключ озвучки</label><input id="sTtsKey" type="password" class="input" placeholder="Оставьте пустым, если уже сохранён" /></div><div style="margin-bottom:14px;"><button type="button" id="testTtsBtn" class="btn btn-secondary btn-sm">🔊 Проверить голос</button><span id="ttsTestMsg" style="margin-left:10px; font-size:0.84rem; color:var(--muted);"></span></div>
-            <button type="submit" class="btn btn-primary" style="width:100%;">Сохранить настройки</button>
-            <div id="settingsMsg" style="margin-top:8px; font-size:0.88rem; color:var(--green);"></div>
+            <label class="checkbox-row"><input id="sReceipt" type="checkbox" /><span>Чек (54-ФЗ) в ЮKassa</span></label>
+            <div class="form-group"><label for="sShopId">ЮKassa Shop ID <span id="envBadge" style="color:var(--green);font-size:0.8rem;"></span></label><input id="sShopId" class="input" /></div>
+            <div class="form-group"><label for="sSecret">ЮKassa Секретный ключ</label><input id="sSecret" type="password" class="input" placeholder="Оставьте пустым, если сохранён" /></div>
+            <hr style="border:0;border-top:1px solid var(--card-border);margin:14px 0;">
+            <div class="form-group"><label for="sTtsProvider">🎙️ Голос Арчи (TTS) <span id="ttsBadge" style="color:var(--green);font-size:0.8rem;"></span></label><select id="sTtsProvider" class="input"><option value="browser">Встроенный + готовые MP3 (бесплатно)</option><option value="elevenlabs">ElevenLabs</option><option value="yandex">Yandex SpeechKit</option><option value="openai">OpenAI TTS</option></select></div>
+            <div class="form-group"><label for="sTtsVoice">ID голоса</label><input id="sTtsVoice" class="input" placeholder="Напр. pNInz6obpgDQGcFmaJgB или filipp" /></div>
+            <div class="form-group"><label for="sTtsKey">API-ключ TTS</label><input id="sTtsKey" type="password" class="input" placeholder="Оставьте пустым, если сохранён" /></div>
+            <div style="margin-bottom:14px;"><button type="button" id="testTtsBtn" class="btn btn-secondary btn-sm">🔊 Проверить голос</button><span id="ttsTestMsg" style="margin-left:10px;font-size:0.84rem;color:var(--muted);"></span></div>
+            <div class="form-group"><label for="sSttProvider">🎤 Распознавание голоса игроков (STT) <span id="sttBadge" style="color:var(--green);font-size:0.8rem;"></span></label><select id="sSttProvider" class="input"><option value="none">Браузер + голосовой клип на ТВ (без ключей)</option><option value="groq">Groq Whisper (БЕСПЛАТНО на все телефоны!)</option><option value="elevenlabs">ElevenLabs Scribe</option><option value="openai">OpenAI Whisper</option></select></div>
+            <div class="form-group"><label for="sSttKey">API-ключ STT (для Groq: gsk_...)</label><input id="sSttKey" type="password" class="input" placeholder="Оставьте пустым, если сохранён" /></div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Сохранить настройки</button><div id="settingsMsg" style="margin-top:8px;font-size:0.88rem;color:var(--green);"></div>
           </form>
         </div>
-
-        <div style="display:grid; gap:20px;">
-          <div class="card">
-            <h3 style="margin-top:0;">🎁 Включить игру вручную (1 клик)</h3>
-            <form id="quickRoomForm" style="display:flex; gap:10px;">
-              <input id="quickEmail" class="input" placeholder="Почта гостя" />
-              <button type="submit" class="btn btn-cyan">Создать</button>
-            </form>
-            <div id="quickRoomResult" style="margin-top:12px; font-size:0.92rem;"></div>
-          </div>
-
-          <div class="card">
-            <h3 style="margin-top:0;">➕ Добавить вопрос (<span id="customQCount">0</span>)</h3>
-            <form id="addQForm" style="display:grid; gap:10px;">
-              <select id="qCat" class="input">
-                <option value="holiday">🎄 Новогодний</option><option value="party18">🔥 Вечеринка 18+</option>
-                <option value="cinema">🎬 Кинозал</option><option value="music">🎵 Меломаны</option>
-                <option value="science">🧠 Кругозор</option><option value="family">✨ Семейный</option>
-              </select>
-              <input id="qText" class="input" placeholder="Текст вопроса" required />
-              <input id="qAns" class="input" placeholder="Ответ" required />
-              <input id="qAcc" class="input" placeholder="Синонимы через запятую" />
-              <button type="submit" class="btn btn-secondary">Добавить вопрос</button>
-              <div id="qMsg" style="font-size:0.86rem; color:var(--green);"></div>
-            </form>
-          </div>
+        <div style="display:grid;gap:20px;">
+          <div class="card"><h3 style="margin-top:0;">🎁 Включить игру вручную (1 клик)</h3><form id="quickRoomForm" style="display:flex;gap:10px;"><input id="quickEmail" class="input" placeholder="Почта гостя" /><button type="submit" class="btn btn-cyan">Создать</button></form><div id="quickRoomResult" style="margin-top:12px;font-size:0.92rem;"></div></div>
+          <div class="card"><h3 style="margin-top:0;">➕ Добавить вопрос (<span id="customQCount">0</span>)</h3><form id="addQForm" style="display:grid;gap:10px;"><select id="qCat" class="input"><option value="holiday">🎄 Новогодний</option><option value="party18">🔥 Вечеринка 18+</option><option value="cinema">🎬 Кинозал</option><option value="music">🎵 Меломаны</option><option value="science">🧠 Кругозор</option><option value="family">✨ Семейный</option></select><input id="qText" class="input" placeholder="Текст вопроса" required /><input id="qAns" class="input" placeholder="Ответ" required /><input id="qAcc" class="input" placeholder="Синонимы через запятую" /><button type="submit" class="btn btn-secondary">Добавить вопрос</button><div id="qMsg" style="font-size:0.86rem;color:var(--green);"></div></form></div>
         </div>
       </div>
-
-      <div class="card" style="margin-bottom:22px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-          <h3 style="margin:0;">📺 Активные комнаты</h3>
-          <button id="refreshBtn" class="btn btn-secondary btn-sm">↻ Обновить</button>
-        </div>
-        <div id="roomsTable" style="display:grid; gap:8px;"></div>
-      </div>
-
-      <div class="card">
-        <h3 style="margin-top:0;">💳 Заказы и доступы</h3>
-        <div id="mailStatusBanner" style="display:none; padding:12px 14px; border-radius:12px; margin-bottom:14px; font-size:0.92rem; font-weight:600;"></div>
-        <div id="ordersTable" style="display:grid; gap:10px;"></div>
-      </div>
+      <div class="card" style="margin-bottom:22px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><h3 style="margin:0;">📺 Активные комнаты</h3><button id="refreshBtn" class="btn btn-secondary btn-sm">↻ Обновить</button></div><div id="roomsTable" style="display:grid;gap:8px;"></div></div>
+      <div class="card"><h3 style="margin-top:0;">💳 Заказы и доступы</h3><div id="mailStatusBanner" style="display:none;padding:12px 14px;border-radius:12px;margin-bottom:14px;font-size:0.92rem;font-weight:600;"></div><div id="ordersTable" style="display:grid;gap:10px;"></div></div>
     </div>
   </main>
-
   <script>
     (function () {
       let adminPass = sessionStorage.getItem('iskra_admin_pass') || '';
-      const loginBox = document.getElementById('loginBox'), panelBox = document.getElementById('panelBox'), logoutBtn = document.getElementById('logoutBtn');
-      const mailBanner = document.getElementById('mailStatusBanner');
-
-      function showMailBanner(text, isErr) {
-        mailBanner.style.display = 'block';
-        mailBanner.style.background = isErr ? 'rgba(239,68,68,0.18)' : 'rgba(34,197,94,0.18)';
-        mailBanner.style.border = isErr ? '1px solid rgba(239,68,68,0.5)' : '1px solid rgba(34,197,94,0.5)';
-        mailBanner.style.color = isErr ? '#fca5a5' : '#86efac';
-        mailBanner.textContent = text;
-      }
-
-      async function api(url, opts = {}) {
-        const res = await fetch(url, { ...opts, headers: { 'Content-Type': 'application/json', 'x-admin-password': adminPass, ...(opts.headers || {}) } });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || `Ошибка сервера (${res.status})`);
-        return data;
-      }
-
+      const loginBox = document.getElementById('loginBox'), panelBox = document.getElementById('panelBox'), logoutBtn = document.getElementById('logoutBtn'), mailBanner = document.getElementById('mailStatusBanner');
+      function showMailBanner(t, err) { mailBanner.style.display = 'block'; mailBanner.style.background = err ? 'rgba(239,68,68,0.18)' : 'rgba(34,197,94,0.18)'; mailBanner.style.border = err ? '1px solid rgba(239,68,68,0.5)' : '1px solid rgba(34,197,94,0.5)'; mailBanner.style.color = err ? '#fca5a5' : '#86efac'; mailBanner.textContent = t; }
+      async function api(url, opts = {}) { const r = await fetch(url, { ...opts, headers: { 'Content-Type': 'application/json', 'x-admin-password': adminPass, ...(opts.headers || {}) } }); const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || `Ошибка (${r.status})`); return d; }
       async function loadData() {
-        const data = await api('/api/admin/overview');
-        loginBox.style.display = 'none'; panelBox.style.display = 'block'; logoutBtn.style.display = 'inline-flex';
-        document.getElementById('sMode').value = data.settings.paymentMode;
-        document.getElementById('sPrice').value = data.settings.price;
-        document.getElementById('sFreeRooms').checked = data.settings.allowFreeRooms;
-        document.getElementById('sReceipt').checked = data.settings.sendReceipt;
-        document.getElementById('sShopId').value = data.settings.yookassaShopId || ''; document.getElementById('sTtsProvider').value = data.settings.ttsProvider || 'browser'; document.getElementById('sTtsVoice').value = data.settings.ttsVoice || ''; document.getElementById('ttsBadge').textContent = data.settings.ttsHasKey ? '● Ключ сохранён' : '';
-        document.getElementById('envBadge').textContent = data.settings.hasKeys ? '● Ключи подключены' : '';
-        document.getElementById('customQCount').textContent = data.customQuestionsCount;
-
-        const roomsEl = document.getElementById('roomsTable');
-        roomsEl.innerHTML = data.rooms.length ? '' : '<div style="color:var(--muted);">Нет открытых комнат</div>';
-        data.rooms.forEach((r) => {
+        const d = await api('/api/admin/overview'); loginBox.style.display = 'none'; panelBox.style.display = 'block'; logoutBtn.style.display = 'inline-flex';
+        document.getElementById('sMode').value = d.settings.paymentMode; document.getElementById('sPrice').value = d.settings.price;
+        document.getElementById('sFreeRooms').checked = d.settings.allowFreeRooms; document.getElementById('sReceipt').checked = d.settings.sendReceipt;
+        document.getElementById('sShopId').value = d.settings.yookassaShopId || ''; document.getElementById('envBadge').textContent = d.settings.hasKeys ? '● Ключи подключены' : '';
+        document.getElementById('sTtsProvider').value = d.settings.ttsProvider || 'browser'; document.getElementById('sTtsVoice').value = d.settings.ttsVoice || ''; document.getElementById('ttsBadge').textContent = d.settings.ttsHasKey ? '● Ключ сохранён' : '';
+        document.getElementById('sSttProvider').value = d.settings.sttProvider || 'none'; document.getElementById('sttBadge').textContent = d.settings.sttHasKey ? '● Ключ сохранён' : '';
+        document.getElementById('customQCount').textContent = d.customQuestionsCount;
+        const rEl = document.getElementById('roomsTable'); rEl.innerHTML = d.rooms.length ? '' : '<div style="color:var(--muted);">Нет комнат</div>';
+        d.rooms.forEach((r) => { const div = document.createElement('div'); div.className = 'player-row'; div.innerHTML = `<div><strong>Код: ${r.code}</strong> • ${r.phase} • Игроков: ${r.playersCount}</div><div style="display:flex;gap:8px;"><a href="/game/${r.code}" target="_blank" class="btn btn-secondary btn-sm">Открыть ТВ</a><button class="btn btn-secondary btn-sm" data-close="${r.code}">Закрыть</button></div>`; div.querySelector('[data-close]').onclick = async () => { await api(`/api/admin/rooms/${r.code}`, { method: 'DELETE' }); loadData(); }; rEl.appendChild(div); });
+        const oEl = document.getElementById('ordersTable'); oEl.innerHTML = d.orders.length ? '' : '<div style="color:var(--muted);">Заказов нет</div>';
+        d.orders.forEach((o) => {
           const div = document.createElement('div'); div.className = 'player-row';
-          div.innerHTML = `<div><strong>Код: ${r.code}</strong> • Фаза: ${r.phase} • Игроков: ${r.playersCount}</div><div style="display:flex; gap:8px;"><a href="/game/${r.code}" target="_blank" class="btn btn-secondary btn-sm">Открыть ТВ</a><button class="btn btn-secondary btn-sm" data-close="${r.code}">Закрыть</button></div>`;
-          div.querySelector('[data-close]').onclick = async () => { await api(`/api/admin/rooms/${r.code}`, { method: 'DELETE' }); loadData(); };
-          roomsEl.appendChild(div);
-        });
-
-        const ordEl = document.getElementById('ordersTable');
-        ordEl.innerHTML = data.orders.length ? '' : '<div style="color:var(--muted);">Заказов пока нет</div>';
-        data.orders.forEach((o) => {
-          const div = document.createElement('div'); div.className = 'player-row';
-          const badge = o.status === 'paid' ? '<span style="color:#86efac;">● Оплачен</span>' : o.status === 'awaiting_admin' ? '<span style="color:#fde047;">● Ждёт вас</span>' : '<span style="color:var(--muted);">● Ожидает</span>';
-          div.innerHTML = `
-            <div>
-              <strong>${o.id}</strong> — ${o.email} (${o.price} ₽) ${badge}
-              ${o.roomCode ? `• Код: <strong style="color:var(--cyan);">${o.roomCode}</strong>` : ''}
-              ${o.emailError ? `<div style="color:#fca5a5; font-size:0.82rem; margin-top:4px;">Ошибка письма: ${o.emailError}</div>` : ''}
-            </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              ${o.status !== 'paid'
-                ? `<button class="btn btn-primary btn-sm" data-act="${o.id}">Включить игру</button>`
-                : `<a href="/order/${o.id}" target="_blank" class="btn btn-secondary btn-sm">Ссылка</a><button class="btn btn-secondary btn-sm" data-mail="${o.id}">${o.emailSent ? '✅ Письмо' : '✉️ Письмо'}</button><button class="btn btn-secondary btn-sm" data-rev="${o.id}">Выключить</button>`}
-            </div>`;
-          const act = div.querySelector('[data-act]');
-          if (act) act.onclick = async () => { await api(`/api/admin/orders/${o.id}/activate`, { method: 'POST' }); loadData(); };
-          const ml = div.querySelector('[data-mail]');
-          if (ml) ml.onclick = async () => {
-            ml.disabled = true; ml.textContent = '⏳ Шлю...';
-            showMailBanner(`Отправляем письмо на ${o.email}...`, false);
-            try {
-              await api(`/api/admin/orders/${o.id}/resend-email`, { method: 'POST' });
-              showMailBanner(`✅ Письмо успешно отправлено на ${o.email}!`, false);
-            } catch (e) {
-              showMailBanner(`❌ Не удалось отправить: ${e.message}`, true);
-            }
-            loadData();
-          };
-          const rev = div.querySelector('[data-rev]');
-          if (rev) rev.onclick = async () => { await api(`/api/admin/orders/${o.id}/revoke`, { method: 'POST' }); loadData(); };
-          ordEl.appendChild(div);
+          const b = o.status === 'paid' ? '<span style="color:#86efac;">● Оплачен</span>' : o.status === 'awaiting_admin' ? '<span style="color:#fde047;">● Ждёт</span>' : '<span style="color:var(--muted);">● Ожидает</span>';
+          div.innerHTML = `<div><strong>${o.id}</strong> — ${o.email} (${o.price} ₽) ${b} ${o.roomCode ? `• Код: <strong style="color:var(--cyan);">${o.roomCode}</strong>` : ''} ${o.emailError ? `<div style="color:#fca5a5;font-size:0.82rem;">Ошибка: ${o.emailError}</div>` : ''}</div><div style="display:flex;gap:8px;flex-wrap:wrap;">${o.status !== 'paid' ? `<button class="btn btn-primary btn-sm" data-act="${o.id}">Включить</button>` : `<a href="/order/${o.id}" target="_blank" class="btn btn-secondary btn-sm">Ссылка</a><button class="btn btn-secondary btn-sm" data-mail="${o.id}">${o.emailSent ? '✅ Письмо' : '✉️ Письмо'}</button><button class="btn btn-secondary btn-sm" data-rev="${o.id}">Выключить</button>`}</div>`;
+          const act = div.querySelector('[data-act]'); if (act) act.onclick = async () => { await api(`/api/admin/orders/${o.id}/activate`, { method: 'POST' }); loadData(); };
+          const ml = div.querySelector('[data-mail]'); if (ml) ml.onclick = async () => { ml.disabled = true; ml.textContent = '⏳...'; showMailBanner(`Шлём на ${o.email}...`, false); try { await api(`/api/admin/orders/${o.id}/resend-email`, { method: 'POST' }); showMailBanner(`✅ Отправлено на ${o.email}!`, false); } catch (e) { showMailBanner(`❌ ${e.message}`, true); } loadData(); };
+          const rev = div.querySelector('[data-rev]'); if (rev) rev.onclick = async () => { await api(`/api/admin/orders/${o.id}/revoke`, { method: 'POST' }); loadData(); };
+          oEl.appendChild(div);
         });
       }
-
-      document.getElementById('loginForm').onsubmit = async (e) => {
-        e.preventDefault(); adminPass = document.getElementById('adminPassInput').value;
-        try { await loadData(); sessionStorage.setItem('iskra_admin_pass', adminPass); }
-        catch (err) { document.getElementById('loginErr').textContent = err.message; }
-      };
-      logoutBtn.onclick = () => { sessionStorage.removeItem('iskra_admin_pass'); location.reload(); };
-      document.getElementById('refreshBtn').onclick = loadData;
+      document.getElementById('loginForm').onsubmit = async (e) => { e.preventDefault(); adminPass = document.getElementById('adminPassInput').value; try { await loadData(); sessionStorage.setItem('iskra_admin_pass', adminPass); } catch (err) { document.getElementById('loginErr').textContent = err.message; } };
+      logoutBtn.onclick = () => { sessionStorage.removeItem('iskra_admin_pass'); location.reload(); }; document.getElementById('refreshBtn').onclick = loadData;
       document.getElementById('settingsForm').onsubmit = async (e) => {
         e.preventDefault();
-        await api('/api/admin/settings', {
-          method: 'POST',
-          body: JSON.stringify({
-            paymentMode: document.getElementById('sMode').value, price: Number(document.getElementById('sPrice').value),
-            allowFreeRooms: document.getElementById('sFreeRooms').checked, sendReceipt: document.getElementById('sReceipt').checked,
-            yookassaShopId: document.getElementById('sShopId').value, yookassaSecretKey: document.getElementById('sSecret').value, ttsProvider: document.getElementById('sTtsProvider').value, ttsVoice: document.getElementById('sTtsVoice').value, ttsApiKey: document.getElementById('sTtsKey').value
-          })
-        });
-        document.getElementById('sSecret').value = ''; document.getElementById('sTtsKey').value = '';
-        document.getElementById('settingsMsg').textContent = 'Настройки сохранены!'; loadData();
+        await api('/api/admin/settings', { method: 'POST', body: JSON.stringify({ paymentMode: document.getElementById('sMode').value, price: Number(document.getElementById('sPrice').value), allowFreeRooms: document.getElementById('sFreeRooms').checked, sendReceipt: document.getElementById('sReceipt').checked, yookassaShopId: document.getElementById('sShopId').value, yookassaSecretKey: document.getElementById('sSecret').value, ttsProvider: document.getElementById('sTtsProvider').value, ttsVoice: document.getElementById('sTtsVoice').value, ttsApiKey: document.getElementById('sTtsKey').value, sttProvider: document.getElementById('sSttProvider').value, sttApiKey: document.getElementById('sSttKey').value }) });
+        document.getElementById('sSecret').value = ''; document.getElementById('sTtsKey').value = ''; document.getElementById('sSttKey').value = '';
+        document.getElementById('settingsMsg').textContent = 'Сохранено!'; loadData();
       };
-      document.getElementById('quickRoomForm').onsubmit = async (e) => {
-        e.preventDefault();
-        const ord = await api('/api/admin/quick-room', { method: 'POST', body: JSON.stringify({ email: document.getElementById('quickEmail').value }) });
-        document.getElementById('quickRoomResult').innerHTML = `Готово! Код: <strong style="color:var(--cyan);">${ord.roomCode}</strong> — <a href="/order/${ord.id}" target="_blank" style="text-decoration:underline;">Заказ</a> | <a href="/game/${ord.roomCode}" target="_blank" style="text-decoration:underline;">ТВ</a>`;
-        document.getElementById('quickEmail').value = ''; loadData();
-      };
-      document.getElementById('addQForm').onsubmit = async (e) => {
-        e.preventDefault();
-        await api('/api/admin/questions', { method: 'POST', body: JSON.stringify({ category: document.getElementById('qCat').value, question: document.getElementById('qText').value, displayAnswer: document.getElementById('qAns').value, accepted: document.getElementById('qAcc').value }) });
-        document.getElementById('qText').value = ''; document.getElementById('qAns').value = ''; document.getElementById('qAcc').value = '';
-        document.getElementById('qMsg').textContent = 'Вопрос добавлен!'; loadData();
-      };
-      document.getElementById('testTtsBtn').onclick = async () => {
-        const msg = document.getElementById('ttsTestMsg');
-        msg.textContent = 'Генерирую звук...'; msg.style.color = 'var(--cyan)';
-        try {
-          const r = await fetch('/api/tts?text=' + encodeURIComponent('Привет! Это живой голос ведущего Арчи!'));
-          if (!r.ok) {
-            const err = await r.json().catch(() => ({}));
-            throw new Error(err.error || 'Озвучка не включена (проверьте провайдер и ключ)');
-          }
-          const blob = await r.blob();
-          const audio = new Audio(URL.createObjectURL(blob));
-          await audio.play();
-          msg.textContent = '✅ Работает!'; msg.style.color = 'var(--green)';
-        } catch (e) {
-          msg.textContent = '❌ ' + e.message; msg.style.color = '#fca5a5';
-        }
-      };
-      if (adminPass) loadData().catch(() => { sessionStorage.removeItem('iskra_admin_pass'); });
+      document.getElementById('testTtsBtn').onclick = async () => { const msg = document.getElementById('ttsTestMsg'); msg.textContent = 'Генерирую...'; try { const r = await fetch('/api/tts?text=' + encodeURIComponent('Привет! Это живой голос Арчи!')); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Озвучка не включена'); await (new Audio(URL.createObjectURL(await r.blob()))).play(); msg.textContent = '✅ Работает!'; msg.style.color = 'var(--green)'; } catch (e) { msg.textContent = '❌ ' + e.message; msg.style.color = '#fca5a5'; } };
+      document.getElementById('quickRoomForm').onsubmit = async (e) => { e.preventDefault(); const ord = await api('/api/admin/quick-room', { method: 'POST', body: JSON.stringify({ email: document.getElementById('quickEmail').value }) }); document.getElementById('quickRoomResult').innerHTML = `Код: <strong style="color:var(--cyan);">${ord.roomCode}</strong> — <a href="/order/${ord.id}" target="_blank" style="text-decoration:underline;">Заказ</a> | <a href="/game/${ord.roomCode}" target="_blank" style="text-decoration:underline;">ТВ</a>`; document.getElementById('quickEmail').value = ''; loadData(); };
+      document.getElementById('addQForm').onsubmit = async (e) => { e.preventDefault(); await api('/api/admin/questions', { method: 'POST', body: JSON.stringify({ category: document.getElementById('qCat').value, question: document.getElementById('qText').value, displayAnswer: document.getElementById('qAns').value, accepted: document.getElementById('qAcc').value }) }); document.getElementById('qText').value = ''; document.getElementById('qAns').value = ''; document.getElementById('qAcc').value = ''; document.getElementById('qMsg').textContent = 'Добавлено!'; loadData(); };
+      if (adminPass) loadData().catch(() => sessionStorage.removeItem('iskra_admin_pass'));
     })();
   </script>
 </body>
